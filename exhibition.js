@@ -1,0 +1,273 @@
+import { lookup } from './guide.js';
+
+const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+const controlsTemplate = document.querySelector('#viewer-controls');
+
+async function enhance(source) {
+  const original = new Image();
+  original.src = source;
+  await original.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = original.naturalWidth;
+  canvas.height = original.naturalHeight;
+  const context = canvas.getContext('2d');
+  context.drawImage(original, 0, 0);
+  const image = context.getImageData(0, 0, canvas.width, canvas.height);
+  const histogram = new Uint32Array(256);
+  const luminosity = new Uint8Array(image.data.length / 4);
+  for (let i = 0; i < luminosity.length; i++) {
+    const at = i * 4;
+    luminosity[i] = Math.round(.2126 * image.data[at] + .7152 * image.data[at+1] + .0722 * image.data[at+2]);
+    histogram[luminosity[i]]++;
+  }
+  function quantile(fraction) {
+    let count = 0, value = 0;
+    while (value < 255 && (count += histogram[value]) < luminosity.length * fraction) value++;
+    return value;
+  }
+  const black = quantile(.09), white = quantile(.91);
+  for (let i = 0; i < luminosity.length; i++) {
+    const at = i * 4;
+    const value = Math.round(255 * clamp((luminosity[i]-black)/Math.max(1,white-black),0,1));
+    image.data[at] = image.data[at+1] = image.data[at+2] = value;
+  }
+  context.putImageData(image, 0, 0);
+  return URL.createObjectURL(await new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('无法生成增强图')), 'image/webp', .92);
+  }));
+}
+
+for (const exhibit of document.querySelectorAll('.exhibit')) {
+  const viewer = exhibit.querySelector('.viewer');
+  const viewport = viewer.querySelector('.viewport');
+  const picture = viewport.querySelector('img');
+  const comparison = new Image();
+  comparison.className = 'comparison';
+  comparison.alt = viewer.dataset.title + '拓片';
+  comparison.draggable = false;
+  const stonePane = document.createElement('div');
+  const rubbingPane = document.createElement('div');
+  stonePane.className = 'stone-pane';
+  rubbingPane.className = 'rubbing-pane';
+  rubbingPane.hidden = true;
+  stonePane.append(picture);
+  rubbingPane.append(comparison);
+  viewport.append(stonePane, rubbingPane);
+  viewer.append(controlsTemplate.content.cloneNode(true));
+  const controls = viewer.querySelector('.controls');
+  const minimap = controls.querySelector('.minimap');
+  const miniature = minimap.querySelector('img');
+  const bounds = minimap.querySelector('span');
+  const scaleLabel = controls.querySelector('output');
+  const focusControls = [...exhibit.querySelectorAll('.focus-list button')];
+  const note = exhibit.querySelector('.observation');
+  const points = new Map();
+  let x = 0, y = 0, scale = 1, mode = 'stone', enhanced;
+
+  function dimensions() {
+    const width = viewport.clientWidth / (mode === 'compare' ? 2 : 1), height = viewport.clientHeight;
+    const ratio = (picture.naturalWidth || width || 1) / (picture.naturalHeight || height || 1);
+    return { width, height, fitWidth: Math.min(width, height * ratio), fitHeight: Math.min(height, width / ratio), ratio };
+  }
+
+  function paint() {
+    const { width, height, fitWidth, fitHeight, ratio } = dimensions();
+    const sw = fitWidth * scale || 1, sh = fitHeight * scale || 1;
+    const maxX = Math.max(0, (sw - width) / 2), maxY = Math.max(0, (sh - height) / 2);
+    x = clamp(x, -maxX, maxX);
+    y = clamp(y, -maxY, maxY);
+    picture.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+    if (!rubbingPane.hidden) {
+      const compareRatio = (comparison.naturalWidth || 1) / (comparison.naturalHeight || 1);
+      const cw = Math.min(width, height * compareRatio) * scale;
+      const ch = Math.min(height, width / compareRatio) * scale;
+      const compareX = clamp(x*cw/sw,-Math.max(0,(cw-width)/2),Math.max(0,(cw-width)/2));
+      const compareY = clamp(y*ch/sh,-Math.max(0,(ch-height)/2),Math.max(0,(ch-height)/2));
+      comparison.style.transform = `translate(${compareX}px,${compareY}px) scale(${scale})`;
+    }
+    viewport.classList.toggle('is-zoomed', scale > 1);
+    scaleLabel.value = `${Math.round(scale * 100)}%`;
+    const mw = Math.min(minimap.clientWidth, minimap.clientHeight * ratio), mh = mw / ratio;
+    const left = clamp((sw / 2 - x - width / 2) / sw, 0, 1);
+    const top = clamp((sh / 2 - y - height / 2) / sh, 0, 1);
+    bounds.style.cssText = `left:${(minimap.clientWidth-mw)/2+left*mw}px;top:${(minimap.clientHeight-mh)/2+top*mh}px;width:${mw*Math.min(1,width/sw)}px;height:${mh*Math.min(1,height/sh)}px`;
+  }
+
+  function reset() {
+    x = y = 0;
+    scale = 1;
+    paint();
+  }
+
+  function zoom(value, anchorX = 0, anchorY = 0) {
+    const next = clamp(value, 1, 8);
+    x = anchorX - (anchorX - x) * next / scale;
+    y = anchorY - (anchorY - y) * next / scale;
+    scale = next;
+    paint();
+  }
+
+  function seek(u, v, next = 2.65) {
+    const { fitWidth, fitHeight } = dimensions();
+    scale = next;
+    x = (.5 - u) * fitWidth * scale;
+    y = (.5 - v) * fitHeight * scale;
+    paint();
+  }
+
+  async function selectImage(target) {
+    mode = target;
+    for (const button of controls.querySelectorAll('[data-media]')) button.setAttribute('aria-pressed', String(target === button.dataset.media));
+    rubbingPane.hidden = target !== 'compare';
+    viewer.classList.toggle('is-comparing', !rubbingPane.hidden);
+    if (!rubbingPane.hidden && !comparison.hasAttribute('src')) comparison.src = viewer.dataset.rubbing;
+    let source = target === 'rubbing' ? viewer.dataset.rubbing : viewer.dataset.stone;
+    if (target === 'enhanced') {
+      try { enhanced ||= enhance(source); source = await enhanced; }
+      catch { enhanced = null; if (mode === target) { await selectImage('stone'); note.textContent = '刻线增强暂时不可用。'; } return; }
+      if (mode !== target) return;
+    }
+    picture.src = source;
+    picture.alt = viewer.dataset.title + ({ rubbing:'拓片', enhanced:'原石刻线增强图' }[target] || '原石');
+    miniature.src = picture.src;
+    for (const button of focusControls) button.setAttribute('aria-pressed', 'false');
+    note.textContent = {compare:'左侧为原石，右侧为拓片。两图同步放大和移动。', enhanced:'原石摄影经过灰度和对比度增强，方便辨看刻痕。', rubbing:'可放大拓片，或点下方名称看局部。', stone:'可直接放大、拖动原石，或点下方名称看局部。'}[target];
+    reset();
+  }
+
+  miniature.src = picture.src;
+  picture.addEventListener('load', paint);
+  comparison.addEventListener('load', paint);
+  new ResizeObserver(paint).observe(viewport);
+  controls.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.media) await selectImage(button.dataset.media);
+    else if (button.dataset.tool === 'in') zoom(scale * 1.3);
+    else if (button.dataset.tool === 'out') zoom(scale / 1.3);
+    else if (button.dataset.tool === 'reset') reset();
+    else if (button.dataset.tool === 'fullscreen') {
+      try { if (document.fullscreenElement) await document.exitFullscreen(); else await viewer.requestFullscreen(); }
+      catch { note.textContent = '当前浏览器未开启全屏。仍可使用缩放和拖动。'; }
+    } else if (button === minimap) {
+      const rect = minimap.getBoundingClientRect();
+      const { ratio } = dimensions();
+      const mw = Math.min(rect.width, rect.height*ratio), mh = mw / ratio;
+      seek(clamp((event.clientX-rect.left-(rect.width-mw)/2)/mw,0,1), clamp((event.clientY-rect.top-(rect.height-mh)/2)/mh,0,1), Math.max(scale, 2));
+    }
+  });
+  for (const button of focusControls) button.addEventListener('click', () => {
+    for (const other of focusControls) other.setAttribute('aria-pressed', String(button === other));
+    note.textContent = button.dataset.description;
+    seek(Number(button.dataset.x)/100, Number(button.dataset.y)/100);
+    const rect = viewer.getBoundingClientRect();
+    if (rect.bottom < 130 || rect.top > innerHeight - 130) viewer.scrollIntoView({ block:'center' });
+  });
+  function anchorAt(x, y) {
+    const rect = viewport.getBoundingClientRect();
+    const px = x - rect.left;
+    const center = mode === 'compare' ? rect.width * (px < rect.width/2 ? .25 : .75) : rect.width/2;
+    return [px-center, y-rect.top-rect.height/2];
+  }
+  viewport.addEventListener('wheel', event => {
+    if (document.activeElement !== viewport && !event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    zoom(scale * Math.exp(-clamp(event.deltaY,-100,100)*.0055), ...anchorAt(event.clientX,event.clientY));
+  }, { passive: false });
+  viewport.addEventListener('dblclick', event => zoom(scale >= 5 ? 1 : scale * 1.7, ...anchorAt(event.clientX,event.clientY)));
+  viewport.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    viewport.setPointerCapture(event.pointerId);
+    points.set(event.pointerId, [event.clientX,event.clientY]);
+    viewport.classList.add('is-panning');
+  });
+  viewport.addEventListener('pointermove', event => {
+    const old = points.get(event.pointerId);
+    if (!old) return;
+    const next = [event.clientX,event.clientY];
+    const peers = [...points].filter(([id]) => id !== event.pointerId);
+    points.set(event.pointerId, next);
+    if (peers.length === 1) {
+      const [, peer] = peers[0];
+      const previousDistance = Math.hypot(old[0]-peer[0],old[1]-peer[1]);
+      if (previousDistance > 0) zoom(scale*Math.hypot(next[0]-peer[0],next[1]-peer[1])/previousDistance,
+        ...anchorAt((next[0]+peer[0])/2,(next[1]+peer[1])/2));
+    } else if (!peers.length) {
+      x += next[0]-old[0];
+      y += next[1]-old[1];
+      paint();
+    }
+  });
+  function endPointer(event) {
+    points.delete(event.pointerId);
+    if (!points.size) viewport.classList.remove('is-panning');
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) viewport.addEventListener(type,endPointer);
+  viewport.addEventListener('keydown', event => {
+    const scroll = { ArrowLeft:[35,0], ArrowRight:[-35,0], ArrowUp:[0,35], ArrowDown:[0,-35] }[event.key];
+    if (scroll) { x += scroll[0]; y += scroll[1]; paint(); }
+    else if (['+','='].includes(event.key)) zoom(scale*1.3);
+    else if (event.key === '-') zoom(scale/1.3);
+    else if (event.key === '0') reset();
+    else return;
+    event.preventDefault();
+  });
+  document.addEventListener('fullscreenchange', () => {
+    controls.querySelector('[data-tool="fullscreen"]').textContent = document.fullscreenElement === viewer ? '退出全屏' : '全屏';
+  });
+  const film = exhibit.querySelector('.film');
+  const video = film.querySelector('video');
+  film.addEventListener('toggle', () => {
+    if (film.open && !video.hasAttribute('src')) video.src = film.dataset.video;
+    if (!film.open) video.pause();
+  });
+}
+
+const form = document.querySelector('#ask-form');
+const field = document.querySelector('#ask-input');
+const answer = document.querySelector('#answer');
+const api = document.documentElement.dataset.guideApi || (document.documentElement.dataset.publishMode === 'static' ? '' : '/api/ask');
+let request;
+let knowledge;
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const question = field.value.trim();
+  if (!question) return;
+  request?.abort();
+  const current = new AbortController();
+  request = current;
+  answer.textContent = '正在查找资料…';
+  try {
+    let result;
+    if (api) {
+      try {
+        const response = await fetch(api, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({question}), signal:current.signal });
+        if (response.ok) result = await response.json();
+      } catch (error) { if (error.name === 'AbortError') return; }
+    }
+    if (!result) {
+      knowledge ||= fetch('./guide-data.json').then(response => {
+        if (!response.ok) throw new Error('馆藏资料加载失败');
+        return response.json();
+      }).catch(error => { knowledge = null; throw error; });
+      result = lookup(question, await knowledge);
+    }
+    if (current.signal.aborted) return;
+    const mode = document.createElement('p');
+    mode.className = 'answer-mode';
+    mode.textContent = result.mode === 'deepseek' ? 'DeepSeek · 依据馆藏资料回答' : '馆藏资料库';
+    const text = document.createElement('p');
+    text.textContent = result.answer;
+    answer.replaceChildren(mode, text);
+    for (const source of result.sources) {
+      const link = document.createElement('a');
+      link.textContent = source.label;
+      link.href = source.href;
+      answer.append(link);
+    }
+  } catch { if (!current.signal.aborted) answer.textContent = '资料暂时无法读取，可以重试或查看藏品介绍。'; }
+});
+for (const example of document.querySelectorAll('.examples button')) example.addEventListener('click', () => {
+  field.value = example.textContent;
+  form.requestSubmit();
+});
