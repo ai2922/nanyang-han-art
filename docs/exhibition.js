@@ -217,10 +217,20 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   });
   const film = exhibit.querySelector('.film');
   const video = film.querySelector('video');
+  function loadFilm() {
+    if (!video.hasAttribute('src')) video.src = film.dataset.video;
+  }
   film.addEventListener('toggle', () => {
-    if (film.open && !video.hasAttribute('src')) video.src = film.dataset.video;
-    if (!film.open) video.pause();
+    if (film.open) loadFilm();
+    else video.pause();
   });
+  for (const chapter of film.querySelectorAll('[data-time]')) {
+    chapter.addEventListener('click', () => {
+      loadFilm();
+      video.currentTime = Number(chapter.dataset.time);
+      video.play().catch(() => {});
+    });
+  }
 }
 
 const form = document.querySelector('#ask-form');

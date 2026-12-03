@@ -33,3 +33,19 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .museum-intro + .collection-bar { padding-top: clamp(28px, 5vw, 56px); }
 .film > .source-row { margin-block: 8px 12px; }
 @media (max-width: 700px) { .museum-intro { grid-template-columns: 1fr; } }
+
+.film-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-block: 8px 12px;
+}
+.film-chapters button {
+  border: 0;
+  border-bottom: 1px solid #af8b73;
+  background: transparent;
+  color: var(--red);
+  padding: 5px 1px 3px;
+  font-size: 14px;
+}
+.film-chapters button:hover { color: var(--ink); border-color: currentColor; }
