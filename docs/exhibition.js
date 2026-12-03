@@ -2,6 +2,7 @@ import { lookup } from './guide.js';
 
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
+let playingFilm;
 
 async function enhance(source) {
   const original = new Image();
@@ -217,6 +218,13 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   });
   const film = exhibit.querySelector('.film');
   const video = film.querySelector('video');
+  video.addEventListener('play', () => {
+    if (playingFilm !== video) playingFilm?.pause();
+    playingFilm = video;
+  });
+  video.addEventListener('pause', () => {
+    if (playingFilm === video) playingFilm = null;
+  });
   function loadFilm() {
     if (!video.hasAttribute('src')) video.src = film.dataset.video;
   }
