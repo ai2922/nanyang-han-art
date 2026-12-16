@@ -586,6 +586,52 @@ const answer = document.querySelector('#answer');
 const api = document.documentElement.dataset.guideApi || (document.documentElement.dataset.publishMode === 'static' ? '' : '/api/ask');
 let request;
 let knowledge;
+const guidePanel = document.querySelector('#guide');
+const guideLauncher = document.querySelector('#guide-launcher');
+const closeGuide = document.querySelector('#close-guide');
+const visual = window.visualViewport;
+
+function adjustGuideViewport() {
+  if (!visual) return;
+  guidePanel.style.setProperty('--guide-screen-height', visual.height + 'px');
+  guidePanel.style.setProperty('--guide-keyboard-inset', Math.max(0, innerHeight - visual.height - visual.offsetTop) + 'px');
+}
+
+function setGuideOpen(open, focus) {
+  guidePanel.hidden = !open;
+  document.body.classList.toggle('guide-open', open);
+  guideLauncher.setAttribute('aria-expanded', String(open));
+  if (open) {
+    adjustGuideViewport();
+    answer.scrollTop = answer.scrollHeight;
+    if (focus) closeGuide.focus({ preventScroll: true });
+  } else if (focus) {
+    guideLauncher.focus({ preventScroll: true });
+  }
+}
+
+guideLauncher.hidden = false;
+closeGuide.hidden = false;
+guidePanel.classList.add('guide-dock-ready');
+setGuideOpen(location.hash === '#guide', false);
+
+guideLauncher.addEventListener('click', () => setGuideOpen(guidePanel.hidden, true));
+closeGuide.addEventListener('click', () => setGuideOpen(false, true));
+for (const link of document.querySelectorAll('a[href="#guide"]')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    setGuideOpen(true, true);
+  });
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#guide') setGuideOpen(true, false);
+});
+visual?.addEventListener('resize', adjustGuideViewport);
+visual?.addEventListener('scroll', adjustGuideViewport);
+guidePanel.addEventListener('keydown', event => {
+  if (event.key === 'Escape') setGuideOpen(false, true);
+});
+
 const clearChat = document.querySelector('#clear-chat');
 const examples = [...document.querySelectorAll('.examples button')];
 const sendButtons = [...form.querySelectorAll('button[type=submit]'), ...examples];

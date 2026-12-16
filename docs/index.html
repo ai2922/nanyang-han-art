@@ -6,8 +6,8 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=guide-chat-1">
-<script type="module" src="./exhibition.js?v=guide-chat-1"></script>
+<link rel="stylesheet" href="./exhibition.css?v=guide-dock-1">
+<script type="module" src="./exhibition.js?v=guide-dock-1"></script>
 </head>
 <body>
 <a class="skip" href="#exhibits">跳到藏品</a>
@@ -220,28 +220,7 @@
         </details>
       </details>
     </article>
-    <section class="guide" id="guide" aria-labelledby="guide-title">
-      <div class="guide-heading">
-        <div><h2 id="guide-title">导览问答</h2><p>用 DeepSeek 聊天、追问，也可以直接查馆藏资料。</p></div>
-        <button id="clear-chat" class="ask-catalog" type="button" hidden>清空对话</button>
-      </div>
-      <div id="answer" class="chat-log" role="log" aria-label="对话记录" tabindex="0" hidden></div>
-      <div class="examples" aria-label="示例问题">
-        <button type="button">项伯在哪儿？</button>
-        <button type="button">什么是拓片？</button>
-        <button type="button">什么是鸠车？</button>
-        <button type="button">两件藏品有什么区别？</button>
-        <button type="button">许阿瞿几岁？</button>
-      </div>
-      <form id="ask-form">
-        <label for="ask-input">你的问题</label>
-        <div class="ask-row"><input id="ask-input" maxlength="160" placeholder="例如：鸠车是什么？" required></div>
-        <div class="ask-actions">
-          <button type="submit" class="action" data-ask-mode="deepseek">问 DeepSeek</button>
-          <button type="submit" class="ask-catalog" data-ask-mode="catalog">查馆藏资料</button>
-        </div>
-      </form>
-    </section>
+
     <details class="methods" id="media-methods"><summary>数字展览是怎样做成的</summary>
       <ol>
         <li><a href="#feast-lab">操作鸿门宴图像对照</a> · <a href="#aq-lab">操作许阿瞿图像对照</a></li>
@@ -254,6 +233,38 @@
   </div>
 </main>
 <footer class="site-footer shell"><span>石上有汉 · 金双科 · 多媒体技术课程项目</span><a href="http://www.nyhhg.com/">南阳市汉画馆</a></footer>
+<button class="guide-launcher action" id="guide-launcher" type="button" aria-controls="guide" aria-expanded="false" hidden>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <path d="M20.5 11.5a7.7 7.7 0 0 1-8 7.5 8.8 8.8 0 0 1-2.4-.3L5 20l1.2-3.8a7 7 0 0 1-1.7-4.7 7.7 7.7 0 0 1 8-7.5 7.7 7.7 0 0 1 8 7.5Z"/>
+    <path d="M8.5 11.5h1m2 0h1m2 0h1" stroke-linecap="round"/>
+  </svg>
+  问导览助手
+</button>
+<section class="guide guide-dock" id="guide" aria-labelledby="guide-title">
+      <div class="guide-heading">
+        <div><h2 id="guide-title">导览问答</h2><p>用 DeepSeek 聊天、追问，也可以直接查馆藏资料。</p></div>
+        <div class="guide-tools">
+          <button id="clear-chat" class="ask-catalog" type="button" hidden>清空对话</button>
+          <button id="close-guide" class="ask-catalog" type="button" hidden>收起</button>
+        </div>
+      </div>
+      <div id="answer" class="chat-log" role="log" aria-label="对话记录" tabindex="0" hidden></div>
+      <div class="examples" aria-label="示例问题">
+        <button type="button">项伯在哪儿？</button>
+        <button type="button">什么是拓片？</button>
+        <button type="button">什么是鸠车？</button>
+        <button type="button">两件藏品有什么区别？</button>
+        <button type="button">许阿瞿几岁？</button>
+      </div>
+      <form id="ask-form">
+        <label class="guide-question-label" for="ask-input">你的问题</label>
+        <div class="ask-row"><input id="ask-input" maxlength="160" placeholder="例如：鸠车是什么？" required></div>
+        <div class="ask-actions">
+          <button type="submit" class="action" data-ask-mode="deepseek">问 DeepSeek</button>
+          <button type="submit" class="ask-catalog" data-ask-mode="catalog">查馆藏资料</button>
+        </div>
+      </form>
+    </section>
 <template id="viewer-controls">
   <div class="controls">
     <div class="media-tabs" role="group" aria-label="图像种类"><button data-media="stone" aria-pressed="true">原石</button><button data-media="rubbing" aria-pressed="false">拓片</button><button data-media="compare" aria-pressed="false">对照</button><button data-media="enhanced" aria-pressed="false">刻线增强</button></div>

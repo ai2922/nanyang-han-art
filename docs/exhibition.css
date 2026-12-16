@@ -184,3 +184,65 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .guide .chat-message a { overflow-wrap: anywhere; }
 #answer.chat-log:not(:empty) { border-top: 1px solid #746555; padding-top: 14px; }
 .guide button:disabled { opacity: .68; cursor: wait; }
+
+/* Keep the collection in view when the guide is open. */
+.guide-launcher[hidden], .guide-dock-ready[hidden] { display: none; }
+.guide-launcher {
+  position: fixed;
+  z-index: 12;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  border: 1px solid #b98d70;
+  border-radius: 999px;
+  box-shadow: 0 5px 18px #1d171756;
+}
+.guide-open .guide-launcher { visibility: hidden; }
+.guide-dock-ready {
+  --guide-keyboard-inset: 0px;
+  --guide-screen-height: 100dvh;
+  position: fixed;
+  z-index: 14;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--guide-keyboard-inset) + max(16px, env(safe-area-inset-bottom)));
+  width: min(394px, calc(100vw - 32px));
+  max-height: min(690px, calc(var(--guide-screen-height) - 38px));
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #68594a;
+  border-radius: 15px;
+  box-shadow: 0 10px 35px #18130d55;
+}
+.guide-dock-ready .guide-heading { flex-wrap: nowrap; align-items: start; gap: 8px; }
+.guide-dock-ready h2 { font-size: 24px; }
+.guide-dock-ready .guide-heading p { font-size: 14px; }
+.guide-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; flex-shrink: 0; }
+.guide-tools button { min-height: 36px; font-size: 13px; padding: 4px 7px; }
+.guide-dock-ready .chat-log { min-height: 90px; max-height: min(45vh, 350px); }
+.guide-dock-ready .chat-message { max-width: 93%; }
+.guide-dock-ready .examples button { min-height: 34px; }
+.guide-dock-ready .ask-actions { margin-top: 6px; }
+.guide-question-label { font-size: 14px; }
+@media (min-width: 1180px) {
+  body.guide-open { padding-right: 426px; }
+}
+@media (max-width: 700px) {
+  .guide-dock-ready {
+    right: max(8px, env(safe-area-inset-right));
+    bottom: calc(var(--guide-keyboard-inset) + max(8px, env(safe-area-inset-bottom)));
+    width: calc(100vw - 16px);
+    max-height: min(600px, calc(var(--guide-screen-height) * .67));
+    padding: 13px;
+  }
+  .guide-dock-ready .guide-heading p { display: none; }
+  .guide-dock-ready .chat-log { max-height: min(30vh, 260px); }
+}
+
+@media (max-width: 700px) {
+  .guide-dock-ready .chat-log:not([hidden]) + .examples { display: none; }
+}
