@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
 
 const CAMERA_PRESETS = {
   front:   { pos: [0, 2.6, 8.2],    target: [0, 1.15, 0] },

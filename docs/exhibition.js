@@ -899,7 +899,7 @@ if (scene3d) {
     loaded3d = true;
     const status = scene3d.querySelector('.scene3d-status');
     try {
-      const mod = await import('./hongmen-3d.js?v=opt-1');
+      const mod = await import('./hongmen-3d.js?v=opt-2');
       mod.initHongmen3D(scene3d);
     } catch {
       loaded3d = false;
