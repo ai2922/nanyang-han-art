@@ -901,7 +901,7 @@ if (scene3d) {
     const status = scene3d.querySelector('.scene3d-status');
     if (status) status.textContent = '正在初始化三维场景…';
     try {
-      const mod = await import('./hongmen-3d.js?v=opt-2');
+      const mod = await import('./hongmen-3d.js?v=opt-3');
       mod.initHongmen3D(scene3d);
     } catch (err) {
       loaded3d = false;

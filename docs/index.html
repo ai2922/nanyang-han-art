@@ -18,7 +18,7 @@
 
 <link rel="stylesheet" href="./exhibition.css?v=inscription-reconstruction-1">
 
-<script type="module" src="./exhibition.js?v=opt-5"></script>
+<script type="module" src="./exhibition.js?v=opt-6"></script>
 
 </head>
 
@@ -150,7 +150,7 @@
 
         <summary>三维场景 · 360° 环视鸿门宴</summary>
 
-        <p class="scene3d-note">依据汉画从左到右的人物排布与姿态构建三维微缩宴席，背景屏风采用《鸿门宴》拓片。可用鼠标或手指任意角度旋转、缩放观看。</p>
+        <p class="scene3d-note">基于真实《鸿门宴》拓片与原石高清影像生成 3 万顶点三维浮雕网格与法线贴图，配合博物馆动态侧光，可任意角度环视石刻起伏。</p>
 
         <div class="scene3d-bar" role="group" aria-label="三维场景视角切换">
 
@@ -162,7 +162,10 @@
 
           <button type="button" data-3d-view="liubang" aria-pressed="false">刘邦视角</button>
 
-          <button type="button" data-3d-view="top" aria-pressed="false">俯瞰全局</button>
+          <button type="button" data-3d-view="angle" aria-pressed="false">侧光斜视</button>
+          <button type="button" data-3d-mat="stone" aria-pressed="true">原石浮雕</button>
+          <button type="button" data-3d-mat="clay" aria-pressed="false">素石浮雕</button>
+          <button type="button" data-3d-mat="rubbing" aria-pressed="false">拓片浮雕</button>
 
           <button type="button" data-3d-labels aria-pressed="true">人物标注</button>
 
