@@ -62,6 +62,11 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   const scaleLabel = controls.querySelector('output');
   const focusControls = [...exhibit.querySelectorAll('.focus-list button')];
   const note = exhibit.querySelector('.observation');
+  const taskActions = exhibit.querySelector('.task-actions');
+  const taskFeedback = exhibit.querySelector('.task-feedback');
+  const taskImage = exhibit.querySelector('[data-task-image]');
+  const taskReset = exhibit.querySelector('[data-task-reset]');
+  let focusedDetail;
   const points = new Map();
   let x = 0, y = 0, scale = 1, mode = 'stone', enhanced;
 
@@ -116,6 +121,30 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     paint();
   }
 
+  function positionDetail() {
+    if (focusedDetail) {
+      seek(Number(focusedDetail.dataset.x) / 100, Number(focusedDetail.dataset.y) / 100);
+    } else {
+      paint();
+    }
+  }
+
+  function updateTask() {
+    for (const button of focusControls) {
+      button.setAttribute('aria-pressed', String(button === focusedDetail));
+    }
+    taskFeedback.textContent = focusedDetail?.dataset.description ?? '';
+    taskImage.hidden = !focusedDetail;
+    taskReset.hidden = !focusedDetail;
+    taskImage.textContent = mode === 'rubbing' ? '看同一处原石' : '看同一处拓片';
+  }
+
+  function resetDetail() {
+    focusedDetail = undefined;
+    updateTask();
+    reset();
+  }
+
   async function selectImage(target) {
     mode = target;
     for (const button of controls.querySelectorAll('[data-media]')) button.setAttribute('aria-pressed', String(target === button.dataset.media));
@@ -131,13 +160,14 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     picture.src = source;
     picture.alt = viewer.dataset.title + ({ rubbing:'拓片', enhanced:'原石刻线增强图' }[target] || '原石');
     miniature.src = picture.src;
-    for (const button of focusControls) button.setAttribute('aria-pressed', 'false');
     note.textContent = {compare:'左侧为原石，右侧为拓片。两图同步放大和移动。', enhanced:'原石摄影经过灰度和对比度增强，方便辨看刻痕。', rubbing:'可放大拓片，或点下方名称看局部。', stone:'可直接放大、拖动原石，或点下方名称看局部。'}[target];
-    reset();
+    updateTask();
+    if (focusedDetail) positionDetail();
+    else reset();
   }
 
   miniature.src = picture.src;
-  picture.addEventListener('load', paint);
+  picture.addEventListener('load', positionDetail);
   comparison.addEventListener('load', paint);
   new ResizeObserver(paint).observe(viewport);
   controls.addEventListener('click', async event => {
@@ -146,7 +176,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (button.dataset.media) await selectImage(button.dataset.media);
     else if (button.dataset.tool === 'in') zoom(scale * 1.3);
     else if (button.dataset.tool === 'out') zoom(scale / 1.3);
-    else if (button.dataset.tool === 'reset') reset();
+    else if (button.dataset.tool === 'reset') resetDetail();
     else if (button.dataset.tool === 'fullscreen') {
       try { if (document.fullscreenElement) await document.exitFullscreen(); else await viewer.requestFullscreen(); }
       catch { note.textContent = '当前浏览器未开启全屏。仍可使用缩放和拖动。'; }
@@ -157,13 +187,36 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
       seek(clamp((event.clientX-rect.left-(rect.width-mw)/2)/mw,0,1), clamp((event.clientY-rect.top-(rect.height-mh)/2)/mh,0,1), Math.max(scale, 2));
     }
   });
-  for (const button of focusControls) button.addEventListener('click', () => {
-    for (const other of focusControls) other.setAttribute('aria-pressed', String(button === other));
+  function showDetail(button) {
+    focusedDetail = button;
     note.textContent = button.dataset.description;
-    seek(Number(button.dataset.x)/100, Number(button.dataset.y)/100);
+    updateTask();
+    positionDetail();
+  }
+
+  for (const button of focusControls) button.addEventListener('click', () => {
+    showDetail(button);
     const rect = viewer.getBoundingClientRect();
     if (rect.bottom < 130 || rect.top > innerHeight - 130) viewer.scrollIntoView({ block:'center' });
   });
+
+  taskActions.hidden = false;
+  for (const trigger of exhibit.querySelectorAll('[data-find]')) {
+    trigger.hidden = false;
+    trigger.addEventListener('click', async () => {
+      showDetail(focusControls.find(button => button.dataset.x === trigger.dataset.find));
+      await selectImage(trigger.dataset.find === '18' ? 'rubbing' : 'stone');
+      if (!taskActions.contains(trigger)) taskActions.scrollIntoView({ block: 'start' });
+      taskImage.focus({ preventScroll: true });
+    });
+  }
+  taskImage.addEventListener('click', () => selectImage(mode === 'rubbing' ? 'stone' : 'rubbing'));
+  taskReset.addEventListener('click', () => {
+    taskActions.querySelector('[data-find]').focus({ preventScroll: true });
+    resetDetail();
+    selectImage('stone');
+  });
+
   function anchorAt(x, y) {
     const rect = viewport.getBoundingClientRect();
     const px = x - rect.left;
