@@ -63,7 +63,16 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   stonePane.className = 'stone-pane';
   rubbingPane.className = 'rubbing-pane';
   rubbingPane.hidden = true;
-  stonePane.append(picture);
+  const reticle = document.createElement('span');
+  reticle.className = 'focus-reticle';
+  reticle.setAttribute('aria-hidden', 'true');
+  stonePane.append(picture, reticle);
+  let animateTimer;
+  function triggerAnimation() {
+    viewport.classList.add('is-animating');
+    clearTimeout(animateTimer);
+    animateTimer = setTimeout(() => viewport.classList.remove('is-animating'), 480);
+  }
   rubbingPane.append(comparison);
   viewport.append(stonePane, rubbingPane);
   viewer.append(controlsTemplate.content.cloneNode(true));
@@ -104,6 +113,15 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
       const compareY = clamp(y*ch/sh,-Math.max(0,(ch-height)/2),Math.max(0,(ch-height)/2));
       comparison.style.transform = `translate(${compareX}px,${compareY}px) scale(${scale})`;
     }
+    if (focusedDetail) {
+      const u = Number(focusedDetail.dataset.x) / 100;
+      const v = Number(focusedDetail.dataset.y) / 100;
+      reticle.style.left = `px`;
+      reticle.style.top = `px`;
+      reticle.classList.add('is-visible');
+    } else {
+      reticle.classList.remove('is-visible');
+    }
     viewport.classList.toggle('is-zoomed', scale > 1);
     scaleLabel.value = `${Math.round(scale * 100)}%`;
     const mw = Math.min(minimap.clientWidth, minimap.clientHeight * ratio), mh = mw / ratio;
@@ -113,6 +131,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   }
 
   function reset() {
+    triggerAnimation();
     x = y = 0;
     scale = 1;
     paint();
@@ -127,6 +146,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   }
 
   function seek(u, v, next = 2.65) {
+    triggerAnimation();
     const { fitWidth, fitHeight } = dimensions();
     scale = next;
     x = (.5 - u) * fitWidth * scale;
@@ -249,6 +269,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     viewport.setPointerCapture(event.pointerId);
     points.set(event.pointerId, [event.clientX,event.clientY]);
+    viewport.classList.remove('is-animating');
     viewport.classList.add('is-panning');
   });
   viewport.addEventListener('pointermove', event => {
@@ -672,6 +693,8 @@ function addBubble(role, label, content, sources = [], traceId) {
     const link = document.createElement('a');
     link.textContent = source.label;
     link.href = source.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
     bubble.append(link);
   }
   if (typeof traceId === 'string' && /^[a-f0-9-]{36}$/i.test(traceId)) {
@@ -692,7 +715,7 @@ function renderTurns(pending) {
   }
   if (pending) {
     addBubble('user', '你', pending.question);
-    addBubble('assistant', pending.label, '正在生成回复…');
+    addBubble('assistant chat-pending', pending.label, '正在生成回复…');
   }
   answer.scrollTop = answer.scrollHeight;
 }
@@ -822,3 +845,48 @@ for (const example of examples) example.addEventListener('click', () => {
   field.value = example.textContent;
   form.requestSubmit();
 });
+
+// === Optimization Pass: Reading Progress, Active Nav & Back-to-Top ===
+const masthead = document.querySelector('.masthead');
+const backToTop = document.querySelector('#back-to-top');
+const navLinks = [...document.querySelectorAll('.masthead nav a[href^="#"]')];
+let scrollTicking = false;
+
+function updateScrollUI() {
+  scrollTicking = false;
+  const scrollY = window.scrollY;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const progress = clamp(scrollY / maxScroll, 0, 1);
+  masthead?.style.setProperty('--read-progress', progress.toFixed(4));
+  masthead?.classList.toggle('is-scrolled', scrollY > 12);
+  if (backToTop) backToTop.hidden = scrollY < 480;
+}
+
+window.addEventListener('scroll', () => {
+  if (!scrollTicking) {
+    scrollTicking = true;
+    requestAnimationFrame(updateScrollUI);
+  }
+}, { passive: true });
+updateScrollUI();
+
+backToTop?.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+if ('IntersectionObserver' in window && navLinks.length) {
+  const sections = navLinks
+    .map(link => document.getElementById(link.getAttribute('href').slice(1)))
+    .filter(Boolean);
+  const navObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        for (const link of navLinks) {
+          link.classList.toggle('is-active', link.getAttribute('href') === id);
+        }
+      }
+    }
+  }, { rootMargin: '-25% 0px -60% 0px' });
+  for (const section of sections) navObserver.observe(section);
+}

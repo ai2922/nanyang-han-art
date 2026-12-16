@@ -248,3 +248,208 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 }
 
 .exhibit-heading .exhibit-pronunciation { margin: 4px 0 0; color: #655b4e; font-size: 14px; }
+
+
+/* === Optimization Pass: Sticky Nav, Reading Progress, Smooth Viewer & Polish === */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(29, 33, 30, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: box-shadow 0.25s ease;
+}
+.masthead.is-scrolled {
+  box-shadow: 0 4px 20px rgba(15, 13, 10, 0.28);
+}
+.masthead nav a {
+  position: relative;
+  padding-block: 4px;
+  transition: color 0.2s ease;
+}
+.masthead nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #e0ad86;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+.masthead nav a:hover::after,
+.masthead nav a.is-active::after {
+  transform: scaleX(1);
+}
+.masthead nav a.is-active {
+  color: #fff3dd;
+}
+.read-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 100%;
+  background: #c45d3e;
+  transform: scaleX(var(--read-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.museum-intro,
+.exhibit,
+.exhibit:target,
+.media-lab,
+.gallery-task {
+  scroll-margin-top: 76px;
+}
+
+/* Smooth transitions for interactive controls */
+.action,
+.task-secondary,
+.focus-list button,
+.examples button,
+.controls button,
+.ask-catalog,
+.film-chapters button {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.action:active,
+.task-secondary:active,
+.focus-list button:active {
+  transform: translateY(1px);
+}
+
+/* Smooth zoom/pan animation when clicking focus presets */
+.viewport.is-animating img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle pulsing reticle showing the focused detail on the stone */
+.focus-reticle {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border: 2px solid #ffd28d;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(29, 33, 30, 0.65), 0 0 14px rgba(255, 210, 141, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 3;
+}
+.focus-reticle.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  animation: reticle-pulse 2.2s ease-in-out infinite;
+}
+@keyframes reticle-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(29, 33, 30, 0.65), 0 0 0 0 rgba(255, 210, 141, 0.55); }
+  50% { box-shadow: 0 0 0 2px rgba(29, 33, 30, 0.65), 0 0 0 10px rgba(255, 210, 141, 0); }
+}
+
+/* Details & summary polish */
+.film summary,
+.media-lab summary,
+.methods summary {
+  padding-block: 4px;
+  transition: color 0.2s ease;
+}
+.film summary:hover,
+.media-lab summary:hover,
+.methods summary:hover {
+  color: var(--red);
+}
+
+/* Pending chat bubble subtle pulse */
+.chat-pending p {
+  animation: chat-pulse 1.4s ease-in-out infinite;
+}
+@keyframes chat-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Back-to-top floating button */
+.back-to-top {
+  position: fixed;
+  z-index: 11;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 60px);
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #8f7e6a;
+  background: rgba(29, 33, 30, 0.9);
+  color: #f4ebda;
+  box-shadow: 0 4px 14px rgba(24, 19, 13, 0.28);
+  transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+.back-to-top[hidden] {
+  display: none;
+}
+.back-to-top:hover {
+  background: var(--red);
+  border-color: var(--red);
+  transform: translateY(-2px);
+}
+.guide-open .back-to-top {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport.is-animating img,
+  .masthead,
+  .masthead nav a::after,
+  .focus-reticle,
+  .back-to-top {
+    transition: none;
+    animation: none;
+  }
+  .chat-pending p {
+    animation: none;
+  }
+}
+
+
+/* === Compact Typographic Hero (No Duplicate Image) === */
+.intro {
+  display: block;
+  min-height: 0;
+  padding: clamp(36px, 5.5vw, 68px) clamp(18px, 5vw, 76px);
+}
+.intro-copy {
+  width: min(1360px, 100%);
+  margin: auto;
+  max-width: 780px;
+  margin-inline: auto 0;
+  margin-left: max(0px, calc((100% - 1360px) / 2));
+}
+.intro h1 {
+  font-size: clamp(46px, 6vw, 78px);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+.intro-copy > p:not(.kicker) {
+  font-size: clamp(16px, 1.5vw, 20px);
+  margin: 14px 0 22px;
+  max-width: 38em;
+}
+.intro-links {
+  align-items: center;
+}
+.intro .methods-entry {
+  margin: 0 0 0 8px;
+}
+.museum-intro h2 {
+  text-wrap: balance;
+}
