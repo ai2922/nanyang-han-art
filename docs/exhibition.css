@@ -477,3 +477,12 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .exhibit-heading .exhibit-idiom{font:700 clamp(17px,2vw,22px) var(--serif);color:var(--red);letter-spacing:.06em}
 
 .essay-fold{border-bottom:1px solid var(--edge);padding:10px 0}.essay-fold summary{cursor:pointer;font:700 21px var(--serif);list-style-position:inside}.essay-fold summary:hover{color:var(--red)}.essay-fold[open] summary{margin-bottom:8px}.essay-fold p{margin:0 0 6px}.essay .source-row{margin-top:14px}
+
+/* Reading panel: full-width rows instead of a narrow left column */
+.reading-grid { grid-template-columns: 1fr; gap: 24px; margin: 24px 0; }
+.reading-side { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 22px; }
+.reading-side h4 { margin: 0; }
+.reading-side > p { margin: 0; }
+.reading-side .focus-list { grid-column: 1 / -1; margin: 6px 0; }
+.reading-side .observation { grid-column: 1 / -1; margin: 0; min-height: 0; }
+@media (max-width: 700px) { .reading-side { grid-template-columns: 1fr; } }
