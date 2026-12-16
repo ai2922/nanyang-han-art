@@ -84,3 +84,6 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .gallery-evidence summary { cursor: pointer; color: var(--red); }
 .gallery-evidence details a, .gallery-evidence details button { margin: 8px 12px 0 0; }
 .film .film-note { margin-top: 8px; }
+
+.task-actions button[hidden] { display: none; }
+.task-secondary[aria-pressed=true] { color: var(--paper); background: var(--red); }

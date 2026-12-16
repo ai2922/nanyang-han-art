@@ -65,6 +65,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   const taskActions = exhibit.querySelector('.task-actions');
   const taskFeedback = exhibit.querySelector('.task-feedback');
   const taskImage = exhibit.querySelector('[data-task-image]');
+  const taskCompare = exhibit.querySelector('[data-task-compare]');
   const taskReset = exhibit.querySelector('[data-task-reset]');
   let focusedDetail;
   const points = new Map();
@@ -136,6 +137,8 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     taskFeedback.textContent = focusedDetail?.dataset.description ?? '';
     taskImage.hidden = !focusedDetail;
     taskReset.hidden = !focusedDetail;
+    taskCompare.hidden = !focusedDetail;
+    taskCompare.setAttribute('aria-pressed', String(mode === 'compare'));
     taskImage.textContent = mode === 'rubbing' ? '看同一处原石' : '看同一处拓片';
   }
 
@@ -205,12 +208,13 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     trigger.hidden = false;
     trigger.addEventListener('click', async () => {
       showDetail(focusControls.find(button => button.dataset.x === trigger.dataset.find));
-      await selectImage(trigger.dataset.find === '18' ? 'rubbing' : 'stone');
+      await selectImage(trigger.dataset.findMode ?? 'stone');
       if (!taskActions.contains(trigger)) taskActions.scrollIntoView({ block: 'start' });
       taskImage.focus({ preventScroll: true });
     });
   }
   taskImage.addEventListener('click', () => selectImage(mode === 'rubbing' ? 'stone' : 'rubbing'));
+  taskCompare.addEventListener('click', () => selectImage(mode === 'compare' ? 'stone' : 'compare'));
   taskReset.addEventListener('click', () => {
     taskActions.querySelector('[data-find]').focus({ preventScroll: true });
     resetDetail();
@@ -309,19 +313,16 @@ form.addEventListener('submit', async event => {
   request = current;
   answer.textContent = '正在查找资料…';
   try {
-    let result;
-    if (api) {
+    knowledge ||= fetch('./guide-data.json?v=museum-2').then(response => {
+      if (!response.ok) throw new Error('馆藏资料加载失败');
+      return response.json();
+    }).catch(error => { knowledge = null; throw error; });
+    let result = lookup(question, await knowledge);
+    if (!result.sources.length && api && !current.signal.aborted) {
       try {
         const response = await fetch(api, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({question}), signal:current.signal });
         if (response.ok) result = await response.json();
       } catch (error) { if (error.name === 'AbortError') return; }
-    }
-    if (!result) {
-      knowledge ||= fetch('./guide-data.json').then(response => {
-        if (!response.ok) throw new Error('馆藏资料加载失败');
-        return response.json();
-      }).catch(error => { knowledge = null; throw error; });
-      result = lookup(question, await knowledge);
     }
     if (current.signal.aborted) return;
     const mode = document.createElement('p');
