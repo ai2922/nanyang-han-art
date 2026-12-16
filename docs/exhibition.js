@@ -938,7 +938,7 @@ if (aqShadow) {
     if (!aqShadow.open || loadedAqShadow) return;
     loadedAqShadow = true;
     try {
-      const mod = await import('./aq-shadow-play.js?v=opt-1');
+      const mod = await import('./aq-shadow-play.js?v=opt-2');
       mod.initAqShadowPlay(aqShadow);
     } catch {
       loadedAqShadow = false;

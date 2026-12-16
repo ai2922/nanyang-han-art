@@ -345,28 +345,39 @@ export function initAqShadowPlay(container) {
     ctx.save();
     ctx.globalAlpha = lowerAlpha;
 
-    // 1. Juggler (飞剑跳丸)
-    const jugX = 285;
+    // 1. Plate/Drum Striker (击盘)
+    const strikeX = 225;
+    ctx.fillStyle = 'rgba(218, 166, 76, 0.9)';
+    ctx.beginPath();
+    ctx.ellipse(strikeX + 26, botY - 14, 14, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawChildPuppet(ctx, strikeX, botY - 2, {
+      scale: 0.96, facing: 1, color: 'rgba(98, 66, 44, 0.88)',
+      armR: -0.9 + Math.sin(t * 7.5) * 0.35,
+      armL: -0.5,
+      name: '击盘'
+    });
+
+    // 2. Juggler (飞剑跳丸)
+    const jugX = 360;
     drawChildPuppet(ctx, jugX, botY - 2, {
-      scale: 1.02, facing: 1, color: 'rgba(154, 42, 28, 0.88)',
+      scale: 1.0, facing: 1, color: 'rgba(154, 42, 28, 0.88)',
       armR: -2.1 + Math.sin(t * 6) * 0.45,
       armL: -1.8 - Math.sin(t * 6) * 0.45,
       name: '飞剑跳丸'
     });
-    // Flying juggling balls & dagger in arc
     for (let i = 0; i < 4; i++) {
       const ph = (t * 2.4 + i * 1.57) % (Math.PI * 2);
-      const bx = jugX + Math.cos(ph) * 34;
-      const by = botY - 88 - Math.abs(Math.sin(ph)) * 52;
+      const bx = jugX + Math.cos(ph) * 32;
+      const by = botY - 88 - Math.abs(Math.sin(ph)) * 50;
       ctx.fillStyle = i === 0 ? 'rgba(240, 246, 250, 0.92)' : 'rgba(232, 178, 82, 0.92)';
       ctx.beginPath();
       ctx.arc(bx, by, i === 0 ? 5.5 : 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 2. Plate-and-Drum Dancer (盘鼓舞)
-    const danceX = 485;
-    // Plates on ground
+    // 3. Plate-and-Drum Dancer (盘鼓舞)
+    const danceX = 520;
     ctx.fillStyle = 'rgba(218, 166, 76, 0.9)';
     for (const dx of [-24, 0, 24]) {
       ctx.beginPath();
@@ -374,23 +385,23 @@ export function initAqShadowPlay(container) {
       ctx.fill();
     }
     drawChildPuppet(ctx, danceX + Math.sin(t * 3.2) * 14, botY - 12 - Math.abs(Math.sin(t * 6.4)) * 10, {
-      scale: 1.05, facing: 1, color: 'rgba(178, 48, 34, 0.88)',
+      scale: 1.04, facing: 1, color: 'rgba(178, 48, 34, 0.88)',
       armR: -2.2 + Math.sin(t * 5) * 0.5,
       armL: 1.4 - Math.sin(t * 5) * 0.5,
       name: '盘鼓舞'
     });
 
-    // 3. Musicians: Se (瑟) & Panpipes (排箫)
-    drawChildPuppet(ctx, 675, botY - 2, {
-      scale: 0.98, facing: -1, color: 'rgba(52, 82, 88, 0.88)',
+    // 4. Se Zither Player (鼓瑟)
+    drawChildPuppet(ctx, 700, botY - 2, {
+      scale: 0.96, facing: -1, color: 'rgba(52, 82, 88, 0.88)',
       armR: -0.7 + Math.sin(t * 7) * 0.15, name: '鼓瑟'
     });
-    // Se zither
     ctx.fillStyle = 'rgba(116, 42, 24, 0.9)';
-    ctx.fillRect(622, botY - 22, 48, 8);
+    ctx.fillRect(646, botY - 22, 48, 8);
 
-    drawChildPuppet(ctx, 795, botY - 2, {
-      scale: 0.98, facing: -1, color: 'rgba(118, 76, 36, 0.88)',
+    // 5. Panpipes Player (吹排箫)
+    drawChildPuppet(ctx, 820, botY - 2, {
+      scale: 0.96, facing: -1, color: 'rgba(118, 76, 36, 0.88)',
       armR: -1.4 + Math.sin(t * 3) * 0.1, name: '吹排箫'
     });
     ctx.restore();
