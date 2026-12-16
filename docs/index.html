@@ -6,8 +6,8 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=luminance-surface-1">
-<script type="module" src="./exhibition.js?v=luminance-surface-1"></script>
+<link rel="stylesheet" href="./exhibition.css?v=sword-tone-1">
+<script type="module" src="./exhibition.js?v=sword-tone-1"></script>
 </head>
 <body>
 <a class="skip" href="#exhibits">跳到藏品</a>
@@ -78,11 +78,11 @@
           <p class="source-row"><a href="https://zh.wikisource.org/wiki/史記/卷007">《史记·项羽本纪》</a><a href="https://www.nlc.cn/upload/attachments/2023-12-01/ae70fd1c.pdf">国家图书馆《史记》注释</a><a href="https://www.sohu.com/a/1098422575_488387">徐潮海、季伟 · 汉画中的宴饮剑舞</a></p>
         </div>
       </div>
-      <details class="media-lab" id="feast-lab" data-source="./media/feast.webp">
-        <summary>图像实验 · 亮度曲面对照</summary>
-        <p>拖动分界线看原照与增强图，再调强度，观察衣袖、刻线和石面色泽怎样变化。</p>
+      <details class="media-lab" id="feast-lab" data-source="./media/feast.webp" data-crop="0.25,0.32,0.50,0.48">
+        <summary>图像实验 · 剑舞局部的明暗层次</summary>
+        <p>同一张原石照片裁出剑舞局部。调高强度，观察剑锋、衣袖和周围石面在照片及亮度曲面上的变化。</p>
         <div class="lab-preview">
-          <img alt="鸿门宴原石摄影" decoding="async">
+          <img alt="鸿门宴原石摄影的剑舞裁片" decoding="async">
           <canvas class="lab-enhanced" aria-hidden="true" hidden></canvas>
           <span class="lab-divider" hidden aria-hidden="true"></span>
           <span class="lab-label lab-original-label" hidden>原石照片</span>
@@ -109,7 +109,7 @@
           <p>曲面的两个底轴对应照片位置，高度和颜色表示亮度。两张图使用相同视角和刻度，亮度不代表石刻深度。</p>
         </section>
         <p class="lab-result" role="status"></p>
-        <p class="lab-method"><strong>处理过程</strong> 浏览器根据亮度分布调整明暗，再轻微强化局部细节、调整饱和度，保留石材色泽。强度控制原照与处理结果的混合比例。亮度图用固定色标表示处理后的亮暗，无法据此读出石刻深度。</p>
+        <p class="lab-method"><strong>处理过程</strong> 先把局部亮度分成较平缓的明暗和细节，再用柔和的区域权重强化剑锋与衣袖附近的刻线。周围石面压低小幅起伏，亮部逐渐收束。滑块控制这一处理的强度。</p>
       </details>
       <details class="film" data-video="./media/hongmen-gallery.mp4">
         <summary>看短片 · 一场宴席，如何刻在石上</summary><p class="film-note">约 48 秒。可静音看字幕。浮雕依据拓片生成，人物剪影依据《史记》演绎。</p><video controls playsinline preload="none" poster="./media/feast.webp" aria-label="鸿门宴讲解短片"></video>

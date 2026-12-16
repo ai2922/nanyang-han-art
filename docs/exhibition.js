@@ -321,12 +321,56 @@ const brightnessColors = Array.from({ length: 256 }, (_, value) => {
     Math.round(channel + (brightnessPalette[left + 1][index] - channel) * blend));
 });
 
-function labPixels(canvas, original) {
-  const ratio = Math.min(1, 1400 / Math.max(original.naturalWidth, original.naturalHeight));
-  canvas.width = Math.round(original.naturalWidth * ratio);
-  canvas.height = Math.round(original.naturalHeight * ratio);
+function smoothLuminance(values, width, height) {
+  const horizontal = new Float32Array(values.length);
+  const smooth = new Float32Array(values.length);
+  const radius = 4;
+  const span = radius * 2 + 1;
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      let sum = 0;
+      for (let offset = -radius; offset <= radius; offset++) {
+        sum += values[row * width + clamp(col + offset, 0, width - 1)];
+      }
+      horizontal[row * width + col] = sum / span;
+    }
+  }
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      let sum = 0;
+      for (let offset = -radius; offset <= radius; offset++) {
+        sum += horizontal[clamp(row + offset, 0, height - 1) * width + col];
+      }
+      smooth[row * width + col] = sum / span;
+    }
+  }
+  return smooth;
+}
+
+function swordTone(light, base, x, y) {
+  // A feathered region follows the sword and sleeve within this specific crop.
+  const sword = Math.exp(-(((x - .55) / .31) ** 2)) * Math.exp(-(((y - .31) / .29) ** 2));
+  const sleeve = Math.exp(-(((x - .46) / .21) ** 2)) * Math.exp(-(((y - .57) / .27) ** 2));
+  const focus = Math.max(sword, sleeve);
+  const residual = light - base;
+  const detail = Math.sign(residual) * Math.max(0, Math.abs(residual) - (1 - focus) * 1.7);
+  const softlyCompressed = 155 + (base - 155) * (.86 + .16 * focus);
+  const highlights = Math.max(0, softlyCompressed - 184);
+  const tone = softlyCompressed - highlights * highlights / (highlights + 44) * (1 - .68 * focus);
+  return clamp(tone + detail * (.60 + 1.08 * focus), 7, 249);
+}
+
+function labPixels(canvas, original, crop) {
+  const [left, top, width, height] = crop ?? [0, 0, 1, 1];
+  const cropWidth = original.naturalWidth * width;
+  const cropHeight = original.naturalHeight * height;
+  const ratio = Math.min(1, 1400 / Math.max(cropWidth, cropHeight));
+  canvas.width = Math.round(cropWidth * ratio);
+  canvas.height = Math.round(cropHeight * ratio);
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(original, 0, 0, canvas.width, canvas.height);
+  context.drawImage(original, original.naturalWidth * left, original.naturalHeight * top,
+    cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+  const cropUrl = crop ? canvas.toDataURL('image/png') : null;
   const frame = context.getImageData(0, 0, canvas.width, canvas.height);
   const input = new Uint8ClampedArray(frame.data);
   const target = new Uint8ClampedArray(input);
@@ -343,6 +387,7 @@ function labPixels(canvas, original) {
   while (low < 255 && (count += histogram[low]) < values.length * .04) low++;
   count = 0;
   while (high > low && (count += histogram[high]) < values.length * .04) high--;
+  const base = crop ? smoothLuminance(values, canvas.width, canvas.height) : null;
   const contrast = Math.min(1.65, 215 / Math.max(1, high - low));
   const midpoint = (high + low) / 2;
 
@@ -357,13 +402,15 @@ function labPixels(canvas, original) {
       values[pixel + canvas.width >= values.length ? pixel : pixel + canvas.width]
     ) / 4;
     const detail = clamp((light - surrounding) * .45, -7, 7);
-    const adjusted = clamp(132 + (light - midpoint) * contrast + detail, 14, 244);
+    const adjusted = base
+      ? swordTone(light, base[pixel], (pixel % canvas.width) / canvas.width, Math.floor(pixel / canvas.width) / canvas.height)
+      : clamp(132 + (light - midpoint) * contrast + detail, 14, 244);
     for (let channel = 0; channel < 3; channel++) {
-      target[i + channel] = adjusted + (input[i + channel] - light) * 1.12;
+      target[i + channel] = adjusted + (input[i + channel] - light) * (crop ? 1.03 : 1.12);
     }
   }
 
-  return { context, frame, input, target, low, high };
+  return { context, frame, input, target, low, high, cropUrl };
 }
 
 // Average pixel blocks before plotting to avoid aliasing in the surface preview.
@@ -517,7 +564,12 @@ for (const lab of document.querySelectorAll('.media-lab')) {
     status.textContent = '正在浏览器中处理图像…';
     try {
       await original.decode();
-      pixels = labPixels(canvas, original);
+      const crop = lab.dataset.crop?.split(',').map(Number);
+      pixels = labPixels(canvas, original, crop);
+      if (pixels.cropUrl) {
+        original.src = pixels.cropUrl;
+        await original.decode();
+      }
       pixels.sourceGrid = sampleLuminance(pixels.input, canvas.width, canvas.height, columns, rows);
       pixels.targetGrid = sampleLuminance(pixels.target, canvas.width, canvas.height, columns, rows);
       drawLuminanceSurface(sourceSurface, pixels.sourceGrid, pixels.targetGrid, columns, rows, 0);
