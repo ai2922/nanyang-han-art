@@ -605,6 +605,10 @@ function openLinkedDetails() {
   }
 }
 
+document.querySelector('[data-start-detail]')?.addEventListener('click', () => {
+  document.querySelector('#feast-detail [data-find]')?.click();
+});
+
 window.addEventListener('hashchange', openLinkedDetails);
 openLinkedDetails();
 
@@ -648,7 +652,13 @@ closeGuide.addEventListener('click', () => setGuideOpen(false, true));
 for (const link of document.querySelectorAll('a[href="#guide"]')) {
   link.addEventListener('click', event => {
     event.preventDefault();
-    setGuideOpen(true, true);
+    const exhibitTitle = link.dataset.guideExhibit;
+    setGuideOpen(true, !exhibitTitle);
+    if (exhibitTitle) {
+      if (!field.value.trim()) field.value = '关于《' + exhibitTitle + '》，';
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(field.value.length, field.value.length);
+    }
   });
 }
 window.addEventListener('hashchange', () => {

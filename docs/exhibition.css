@@ -1017,3 +1017,28 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
     grid-template-columns: 1fr;
   }
 }
+.exhibit-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.exhibit-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 11px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: #faf5e9;
+  color: var(--ink);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.exhibit-shortcuts a:hover, .exhibit-shortcuts a:focus-visible { border-color: var(--red); color: var(--red); }
+.exhibit-shortcuts a:first-child { background: #6f372a; border-color: #6f372a; color: #fff4e2; }
+.exhibit-detail-entry, .exhibit .film { scroll-margin-top: 80px; }
+@media (max-width: 560px) {
+  .exhibit-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .exhibit-shortcuts a { justify-content: center; text-align: center; }
+}
