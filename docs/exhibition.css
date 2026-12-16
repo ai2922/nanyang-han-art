@@ -1119,3 +1119,29 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
     grid-template-columns: 1fr;
   }
 }
+
+/* Match vertical transcript card height exactly to adjacent inscription images */
+.inscription-pair {
+  align-items: stretch;
+}
+.inscription-pair figure {
+  display: flex;
+  flex-direction: column;
+}
+.inscription-pair figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.inscription-transcript-card .inscription-transcript {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding: 14px 8px;
+  justify-content: space-evenly;
+  align-items: center;
+  font-size: clamp(11px, 1.05vw, 14px);
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  overflow: hidden;
+}
