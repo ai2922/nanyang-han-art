@@ -528,6 +528,7 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   const original = lab.querySelector('.lab-original');
   const canvas = lab.querySelector('.lab-enhanced');
   const strength = lab.querySelector('[data-lab-strength]');
+  if (!strength || !original || !canvas) continue;
   const output = lab.querySelector('.lab-controls output');
   const status = lab.querySelector('.lab-result');
   const [sourceSurface, resultSurface] = lab.querySelectorAll('.lab-plot');
