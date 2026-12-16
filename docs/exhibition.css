@@ -508,3 +508,9 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .figure-names strong{display:block;font:700 clamp(14px,1.6vw,18px) var(--serif);color:var(--ink)}
 .figure-names span{display:block;margin-top:2px;font:400 clamp(11px,1.1vw,13px) var(--sans);color:#655b4e}
 @media(max-width:600px){.figure-names{height:48px}.figure-names span{font-size:10px}}
+
+/* Museum exterior photo */
+.museum-photo{margin:16px 0 12px}
+.museum-photo img{display:block;width:100%;max-height:360px;object-fit:cover;object-position:center 42%;border:1px solid var(--edge)}
+.museum-photo figcaption{margin-top:6px;font-size:13px;color:#685749;text-align:right}
+.museum-photo figcaption a{color:inherit;text-decoration-color:#a79782}
