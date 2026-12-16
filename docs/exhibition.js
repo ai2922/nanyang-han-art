@@ -239,8 +239,14 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   for (const trigger of exhibit.querySelectorAll('[data-find]')) {
     trigger.hidden = false;
     trigger.addEventListener('click', async () => {
-      showDetail(focusControls.find(button => button.dataset.x === trigger.dataset.find));
-      await selectImage(trigger.dataset.findMode ?? 'stone');
+      const detail = trigger.dataset.y
+        ? trigger : focusControls.find(button => button.dataset.x === trigger.dataset.find);
+      if (!detail) return;
+      showDetail(detail);
+      const chosenMode = trigger.dataset.findMode === 'detail'
+        ? (matchMedia('(max-width: 700px)').matches ? 'rubbing' : 'compare')
+        : (trigger.dataset.findMode ?? 'stone');
+      await selectImage(chosenMode);
       if (!taskActions.contains(trigger)) taskActions.scrollIntoView({ block: 'start' });
       taskImage.focus({ preventScroll: true });
     });
