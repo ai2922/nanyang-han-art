@@ -894,16 +894,19 @@ if ('IntersectionObserver' in window && navLinks.length) {
 const scene3d = document.querySelector('#feast-3d');
 if (scene3d) {
   let loaded3d = false;
-  scene3d.addEventListener('toggle', async () => {
+  async function load3d() {
     if (!scene3d.open || loaded3d) return;
     loaded3d = true;
     const status = scene3d.querySelector('.scene3d-status');
+    if (status) status.textContent = '正在初始化三维场景…';
     try {
       const mod = await import('./hongmen-3d.js?v=opt-2');
       mod.initHongmen3D(scene3d);
-    } catch {
+    } catch (err) {
       loaded3d = false;
-      if (status) status.textContent = '三维引擎加载失败，请检查网络连接后重新展开重试。';
+      if (status) status.textContent = '三维引擎加载失败：' + (err?.message || '请检查浏览器 WebGL 支持后重试');
     }
-  });
+  }
+  scene3d.addEventListener('toggle', load3d);
+  if (scene3d.open) load3d();
 }
