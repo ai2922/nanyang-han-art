@@ -16,7 +16,7 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=opt-14">
+<link rel="stylesheet" href="./exhibition.css?v=collection-cover-1">
 
 <script type="module" src="./exhibition.js?v=visit-shortcuts-1"></script>
 
@@ -40,50 +40,40 @@
 
   <div class="exhibits shell" id="exhibits">
 
-    <section class="museum-intro hero-merged" id="museum" aria-labelledby="page-title">
-
-      <header class="intro-copy">
-
+    <section class="exhibition-cover" aria-labelledby="page-title">
+      <header class="cover-heading">
         <p class="kicker">南阳市汉画馆藏品专题</p>
-
         <h1 id="page-title">石上有汉</h1>
+        <p>从南阳的两方画像石，看一场宴席，也看一个五岁孩子留下的故事。</p>
+      </header>
+      <nav class="cover-collection" aria-label="选择藏品">
+        <a class="cover-object cover-feast" href="#feast-story">
+          <div class="cover-image"><img src="./media/feast.webp" width="2240" height="896" alt="鸿门宴画像石全幅" fetchpriority="high"></div>
+          <div class="cover-caption"><h2>鸿门宴</h2><p>看画面中央举剑的人</p></div>
+        </a>
+        <a class="cover-object cover-aq" href="#aq-story">
+          <div class="cover-image"><img src="./media/aq.webp" width="1800" height="1200" alt="许阿瞿画像石全幅" decoding="async"></div>
+          <div class="cover-caption"><h2>许阿瞿画像石</h2><p>看童戏、百戏和铭文</p></div>
+        </a>
+      </nav>
+    </section>
+    <details class="museum-profile" id="museum">
+      <summary>关于南阳市汉画馆</summary>
+      <div class="museum-profile-content">
+        <div><p>南阳市汉画馆创建于 1935 年，是中国建馆最早、藏品最丰的汉画像石专题博物馆。南阳出土的画像石多原为汉代墓室建筑构件，汉代工匠以刀代笔，在坚硬石面上镌刻下宴饮、车马、百戏、农耕，也刻下升仙神话与人世悲欢，被誉为「绣像的汉代史」。</p>
 
-        <p class="hero-tagline">一席剑拔弩张的鸿门宴，一段五岁孩童的尘封旧事。在南阳的两方汉代画像石上，触摸两千年前的风云与温情。</p>
+        <p>本次数字特展精选馆藏两类经典题材对读：<a href="#feast-story">《鸿门宴》</a>属历史故事画，在横长石面上定格楚汉相争的惊险瞬间；<a href="#aq-story">《许阿瞿画像石》</a>是汉画馆的镇馆之宝，属现实生活与纪年题记画，上下分栏刻绘童戏与百戏，左侧更留有东汉建宁三年的纪年铭文与家人悼辞。</p>
 
-        <nav class="intro-links" aria-label="从藏品开始观展">
-
-          <span class="intro-row"><span class="intro-label">楚汉历史：</span><a class="action" href="#feast-story">看鸿门宴</a></span>
-
-          <span class="intro-row"><span class="intro-label">镇馆之宝：</span><a class="action intro-secondary" href="#aq-story">看许阿瞿画像石</a></span>
-
-        </nav>
-
-        <a class="methods-entry" href="#media-methods">多媒体展示方法</a>
-
+        <div class="source-row"><a href="https://art.people.com.cn/n1/2018/0828/c226026-30255376.html" target="_blank" rel="noopener noreferrer">《人民日报海外版》 · 南阳市汉画馆</a></div><a class="museum-methods-link" href="#media-methods">查看多媒体展示方法</a></div>
         <figure class="museum-photo">
 
-          <img src="./media/museum.jpg" alt="南阳市汉画馆外景，馆额题写「漢畫館」" width="1280" height="853" fetchpriority="high">
+          <img src="./media/museum.jpg" alt="南阳市汉画馆外景，馆额题写「漢畫館」" width="1280" height="853" loading="lazy">
 
           <figcaption>南阳市汉画馆外景 · <a href="https://commons.wikimedia.org/wiki/File:20260904_Nanyang_Museum_of_Han_Dynasty_Stone_Carving.jpg" target="_blank" rel="noopener noreferrer">Windmemories（CC BY-SA 4.0）</a></figcaption>
 
         </figure>
-
-      </header>
-
-      <div>
-
-        <h2 id="museum-title">走进南阳汉画馆</h2>
-
-        <p>南阳市汉画馆创建于 1935 年，是中国建馆最早、藏品最丰的汉画像石专题博物馆。南阳出土的画像石多原为汉代墓室建筑构件，汉代工匠以刀代笔，在坚硬石面上镌刻下宴饮、车马、百戏、农耕，也刻下升仙神话与人世悲欢，被誉为「绣像的汉代史」。</p>
-
-        <p>本次数字特展精选馆藏两类经典题材对读：<a href="#feast-story">《鸿门宴》</a>属历史故事画，在横长石面上定格楚汉相争的惊险瞬间；<a href="#aq-story">《许阿瞿画像石》</a>是汉画馆的镇馆之宝，属现实生活与纪年题记画，上下分栏刻绘童戏与百戏，左侧更留有东汉建宁三年的纪年铭文与家人悼辞。</p>
-
-        <div class="source-row"><a href="https://art.people.com.cn/n1/2018/0828/c226026-30255376.html" target="_blank" rel="noopener noreferrer">《人民日报海外版》 · 南阳市汉画馆</a></div>
-
       </div>
-
-    </section>
-
+    </details>
     <article class="exhibit" id="feast-story" data-exhibit="feast" aria-labelledby="feast-title">
 
       <header class="exhibit-heading">
