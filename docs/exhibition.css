@@ -514,3 +514,7 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .museum-photo img{display:block;width:100%;max-height:360px;object-fit:cover;object-position:center 42%;border:1px solid var(--edge)}
 .museum-photo figcaption{margin-top:6px;font-size:13px;color:#685749;text-align:right}
 .museum-photo figcaption a{color:inherit;text-decoration-color:#a79782}
+
+/* Museum photo in left column */
+.hero-merged .museum-photo{margin:18px 0 0}
+.hero-merged .museum-photo img{max-height:240px}
