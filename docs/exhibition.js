@@ -617,10 +617,11 @@ async function askDeepSeek(question, signal) {
     if (!response.ok) return null;
     const result = await response.json();
     const sources = findGuideSources(result?.sources);
-    if (result?.mode !== 'deepseek' || typeof result.answer !== 'string' || !result.answer.trim() || !sources.length) {
+    if (result?.mode !== 'deepseek' || typeof result.answer !== 'string' || !result.answer.trim() ||
+        typeof result.responseId !== 'string' || !result.responseId || typeof result.model !== 'string' || !result.model) {
       return null;
     }
-    return { answer: result.answer, sources, mode: 'deepseek' };
+    return { answer: result.answer, sources, mode: 'deepseek', model: result.model };
   } catch {
     return null;
   } finally {
@@ -651,7 +652,11 @@ form.addEventListener('submit', async event => {
     if (current.signal.aborted) return;
     const mode = document.createElement('p');
     mode.className = 'answer-mode';
-    mode.textContent = result.mode === 'deepseek' ? 'DeepSeek · 馆藏资料解读' : '馆藏资料库';
+    if (result.mode === 'deepseek') {
+      mode.textContent = 'DeepSeek · ' + result.model;
+    } else {
+      mode.textContent = wantsDeepSeek ? 'DeepSeek 未返回模型答复，已改查馆藏资料' : '馆藏资料库';
+    }
     const text = document.createElement('p');
     text.textContent = result.answer;
     answer.replaceChildren(mode, text);
