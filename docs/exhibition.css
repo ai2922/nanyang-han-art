@@ -897,3 +897,63 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
   .hero-merged .intro-copy, .hero-merged .intro-row { min-width: 0; max-width: 100%; }
   .hero-merged .intro-row { flex-wrap: wrap; }
 }
+
+/* === RTI Virtual Light Sphere & Relief Depth Controls === */
+.rti-light-pad {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4b433a, #171412 72%);
+  border: 1.5px solid rgba(224, 173, 134, 0.65);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(255, 224, 178, 0.12);
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 4;
+}
+.rti-light-dot {
+  position: absolute;
+  left: 72%;
+  top: 32%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8e6 20%, #f5b963 70%, rgba(245, 185, 99, 0) 100%);
+  box-shadow: 0 0 10px #ffd28d;
+  pointer-events: none;
+}
+.rti-light-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  text-align: center;
+  font-size: 10px;
+  color: rgba(240, 226, 204, 0.72);
+  pointer-events: none;
+}
+.scene3d-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+.scene3d-depth {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #554838;
+}
+.scene3d-depth input {
+  width: 120px;
+  accent-color: var(--red);
+}
+.scene3d-footer .scene3d-status {
+  margin: 0;
+}

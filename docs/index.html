@@ -16,9 +16,9 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=inscription-reconstruction-1">
+<link rel="stylesheet" href="./exhibition.css?v=opt-11">
 
-<script type="module" src="./exhibition.js?v=opt-6"></script>
+<script type="module" src="./exhibition.js?v=opt-7"></script>
 
 </head>
 
@@ -165,6 +165,7 @@
           <button type="button" data-3d-view="angle" aria-pressed="false">侧光斜视</button>
           <button type="button" data-3d-mat="stone" aria-pressed="true">原石浮雕</button>
           <button type="button" data-3d-mat="clay" aria-pressed="false">素石浮雕</button>
+          <button type="button" data-3d-mat="rti" aria-pressed="false">高光测绘 (RTI)</button>
           <button type="button" data-3d-mat="rubbing" aria-pressed="false">拓片浮雕</button>
 
           <button type="button" data-3d-labels aria-pressed="true">人物标注</button>
@@ -173,11 +174,12 @@
 
         <div class="scene3d-stage" aria-label="鸿门宴三维交互场景">
 
-          <div class="scene3d-labels" aria-hidden="true"></div>
+          <div class="scene3d-labels" aria-hidden="true"></div>
+          <div class="rti-light-pad" title="拖动调节 RTI 侧光方向，双击恢复自动巡游" aria-label="RTI 虚拟侧光方向球"><span class="rti-light-dot"></span><span class="rti-light-caption">侧光</span></div>
 
         </div>
 
-        <p class="scene3d-status">正在加载三维场景…</p>
+        <div class="scene3d-footer"><label class="scene3d-depth">浮雕深度 <input type="range" data-3d-depth min="30" max="200" value="100" aria-label="浮雕起伏深度"></label><p class="scene3d-status">正在加载三维场景…</p></div>
 
       </details>
 
