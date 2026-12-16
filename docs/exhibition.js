@@ -920,7 +920,7 @@ if (shadowPlay) {
     if (!shadowPlay.open || loadedShadow) return;
     loadedShadow = true;
     try {
-      const mod = await import('./shadow-play.js?v=opt-2');
+      const mod = await import('./shadow-play.js?v=stage-1');
       mod.initShadowPlay(shadowPlay);
     } catch {
       loadedShadow = false;
@@ -938,7 +938,7 @@ if (aqShadow) {
     if (!aqShadow.open || loadedAqShadow) return;
     loadedAqShadow = true;
     try {
-      const mod = await import('./aq-shadow-play.js?v=opt-2');
+      const mod = await import('./aq-shadow-play.js?v=stage-1');
       mod.initAqShadowPlay(aqShadow);
     } catch {
       loadedAqShadow = false;

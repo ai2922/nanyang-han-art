@@ -184,28 +184,61 @@ export function initAqShadowPlay(container) {
   const ctx = canvas.getContext('2d');
   const music = createHanMusic();
 
-  let actIndex = 2; // Start on full two-register scene
-  let playing = true;
+  let actIndex = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let autoAdvance = true;
+  let finished = false;
+  let onScreen = false;
+  const replayBtn = container.querySelector('[data-stage-replay]');
+  const actStatus = container.querySelector('.stage-act-status');
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+  }, { threshold: 0.01 }).observe(canvas);
+
+  function syncPlayback() {
+    playBtn.textContent = finished ? '重播演绎' : playing ? '暂停演绎' : '继续演绎';
+    playBtn.setAttribute('aria-pressed', String(playing));
+  }
+
+  function replay() {
+    autoAdvance = true;
+    finished = false;
+    playing = true;
+    setAct(0);
+    syncPlayback();
+  }
+  replayBtn.addEventListener('click', replay);
   let soundOn = false;
   let t = 0;
   let lastBeat = -1;
   let cartOffset = 0;
   let dragging = false;
+  let keyboardCart = false;
 
   function setAct(idx) {
     actIndex = idx;
+    keyboardCart = false;
     t = 0;
     lastBeat = -1;
-    if (captionEl) captionEl.textContent = AQ_ACTS[actIndex].caption;
+    captionEl.textContent = AQ_ACTS[actIndex].caption;
+    actStatus.textContent = (actIndex + 1) + ' / ' + AQ_ACTS.length + ' · ' + AQ_ACTS[actIndex].title;
+    finished = false;
     actButtons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === actIndex)));
     if (soundOn) music.pluck(idx * 2);
   }
 
-  actButtons.forEach((btn, i) => btn.addEventListener('click', () => setAct(i)));
+  actButtons.forEach((btn, i) => btn.addEventListener('click', () => {
+    autoAdvance = false;
+    setAct(i);
+    syncPlayback();
+  }));
   playBtn?.addEventListener('click', () => {
+    if (finished) {
+      replay();
+      return;
+    }
     playing = !playing;
-    playBtn.textContent = playing ? '暂停演绎' : '继续演绎';
-    playBtn.setAttribute('aria-pressed', String(playing));
+    syncPlayback();
   });
   soundBtn?.addEventListener('click', () => {
     soundOn = !soundOn;
@@ -215,27 +248,40 @@ export function initAqShadowPlay(container) {
   });
 
   canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    keyboardCart = false;
     dragging = true;
     canvas.setPointerCapture(e.pointerId);
     const rect = canvas.getBoundingClientRect();
     cartOffset = (((e.clientX - rect.left) / rect.width) - 0.65) * 180;
   });
   canvas.addEventListener('pointermove', e => {
-    if (!dragging) return;
+    if (!dragging || !e.isPrimary) return;
     const rect = canvas.getBoundingClientRect();
     cartOffset = Math.max(-110, Math.min(110, (((e.clientX - rect.left) / rect.width) - 0.65) * 220));
   });
   const endDrag = () => { dragging = false; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  canvas.addEventListener('blur', endDrag);
+  canvas.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    keyboardCart = true;
+    cartOffset = Math.max(-110, Math.min(110, cartOffset + step * 16));
+  });
 
-  setAct(2);
+  setAct(0);
+  syncPlayback();
   let lastTime = performance.now();
 
   function render(now) {
     requestAnimationFrame(render);
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
+    if (!container.open || !onScreen || document.hidden) return;
 
     if (playing) {
       t += dt;
@@ -246,8 +292,13 @@ export function initAqShadowPlay(container) {
           music.pluck([0, 2, 3, 4, 3, 2, 1, 0][beat % 8]);
         }
       }
-      if (t > 10 && !dragging) {
-        setAct((actIndex + 1) % AQ_ACTS.length);
+      if (autoAdvance && t > [10, 13, 9][actIndex] && !dragging) {
+        if (actIndex < AQ_ACTS.length - 1) setAct(actIndex + 1);
+        else {
+          finished = true;
+          playing = false;
+          syncPlayback();
+        }
       }
     }
 
@@ -257,7 +308,7 @@ export function initAqShadowPlay(container) {
     const botY = H - 36;
 
     // Warm backlit screen
-    const flicker = 1 + Math.sin(now * 0.008) * 0.02;
+    const flicker = 1 + Math.sin(t * 1000 * 0.008) * 0.02;
     const bg = ctx.createRadialGradient(W * 0.55, H * 0.5, 30, W * 0.55, H * 0.5, W * 0.62);
     bg.addColorStop(0, `rgba(255, 244, 210, ${0.98 * flicker})`);
     bg.addColorStop(0.55, 'rgba(232, 188, 120, 0.96)');
@@ -272,7 +323,7 @@ export function initAqShadowPlay(container) {
     ctx.lineWidth = 1.2;
     ctx.strokeRect(20, 20, 122, H - 40);
 
-    const cols = ['惟汉建宁三年', '三月辛卯', '许阿瞿', '年甫五岁', '去离世荣'];
+    const cols = ['惟汉建宁', '号政三年', '许阿瞿身', '年甫五岁', '去离世荣'];
     ctx.font = '700 15px "Noto Serif CJK SC", "Songti SC", serif';
     ctx.fillStyle = 'rgba(246, 216, 158, 0.88)';
     ctx.textAlign = 'center';
@@ -316,7 +367,7 @@ export function initAqShadowPlay(container) {
     ctx.restore();
 
     // Children playing with Dove Cart (牵鸠车童戏)
-    const walkX = dragging ? cartOffset : Math.sin(t * 1.4) * 58;
+    const walkX = dragging || keyboardCart ? cartOffset : Math.sin(t * 1.4) * 58;
     const childX = 560 + walkX;
     const cartX = childX + 54;
     const walkCycle = Math.sin(t * 6);

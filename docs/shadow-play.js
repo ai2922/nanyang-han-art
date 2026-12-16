@@ -437,8 +437,30 @@ export function initShadowPlay(container) {
     a: 0.2 + Math.random() * 0.4
   }));
 
-  let actIndex = 1;
-  let playing = true;
+  let actIndex = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let autoAdvance = true;
+  let finished = false;
+  let onScreen = false;
+  const replayBtn = container.querySelector('[data-stage-replay]');
+  const actStatus = container.querySelector('.stage-act-status');
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+  }, { threshold: 0.01 }).observe(canvas);
+
+  function syncPlayback() {
+    playBtn.textContent = finished ? '重播演绎' : playing ? '暂停演绎' : '继续演绎';
+    playBtn.setAttribute('aria-pressed', String(playing));
+  }
+
+  function replay() {
+    autoAdvance = true;
+    finished = false;
+    playing = true;
+    setAct(0);
+    syncPlayback();
+  }
+  replayBtn.addEventListener('click', replay);
   let soundOn = false;
   let t = 0;
   let lastBeat = -1;
@@ -446,19 +468,29 @@ export function initShadowPlay(container) {
 
   function setAct(idx) {
     actIndex = idx;
+    pointerTarget = null;
     t = 0;
     lastBeat = -1;
-    if (captionEl) captionEl.textContent = ACTS[actIndex].caption;
+    captionEl.textContent = ACTS[actIndex].caption;
+    actStatus.textContent = (actIndex + 1) + ' / ' + ACTS.length + ' · ' + ACTS[actIndex].title;
+    finished = false;
     actButtons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === actIndex)));
     if (soundOn) percussion.hit('gong');
   }
 
-  actButtons.forEach((btn, i) => btn.addEventListener('click', () => setAct(i)));
+  actButtons.forEach((btn, i) => btn.addEventListener('click', () => {
+    autoAdvance = false;
+    setAct(i);
+    syncPlayback();
+  }));
 
   playBtn?.addEventListener('click', () => {
+    if (finished) {
+      replay();
+      return;
+    }
     playing = !playing;
-    playBtn.textContent = playing ? '暂停演绎' : '继续演绎';
-    playBtn.setAttribute('aria-pressed', String(playing));
+    syncPlayback();
   });
 
   soundBtn?.addEventListener('click', () => {
@@ -469,6 +501,7 @@ export function initShadowPlay(container) {
   });
 
   canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
     const rect = canvas.getBoundingClientRect();
     pointerTarget = {
       x: ((e.clientX - rect.left) / rect.width) * canvas.width,
@@ -477,7 +510,7 @@ export function initShadowPlay(container) {
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
-    if (!pointerTarget) return;
+    if (!pointerTarget || !e.isPrimary) return;
     const rect = canvas.getBoundingClientRect();
     pointerTarget = {
       x: ((e.clientX - rect.left) / rect.width) * canvas.width,
@@ -487,8 +520,18 @@ export function initShadowPlay(container) {
   const endDrag = () => { pointerTarget = null; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  canvas.addEventListener('blur', endDrag);
+  canvas.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const x = pointerTarget?.x ?? canvas.width * .61;
+    pointerTarget = { x: Math.max(canvas.width * .36, Math.min(canvas.width * .78, x + step * 24)), y: canvas.height * .54 };
+  });
 
-  setAct(1);
+  setAct(0);
+  syncPlayback();
 
   let lastTime = performance.now();
 
@@ -496,6 +539,7 @@ export function initShadowPlay(container) {
     requestAnimationFrame(render);
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
+    if (!container.open || !onScreen || document.hidden) return;
 
     if (playing) {
       t += dt;
@@ -506,8 +550,13 @@ export function initShadowPlay(container) {
           percussion.hit(beat % 4 === 0 ? 'gong' : 'drum');
         }
       }
-      if (t > 9 && !pointerTarget) {
-        setAct((actIndex + 1) % ACTS.length);
+      if (autoAdvance && t > [9, 12, 11, 8][actIndex] && !pointerTarget) {
+        if (actIndex < ACTS.length - 1) setAct(actIndex + 1);
+        else {
+          finished = true;
+          playing = false;
+          syncPlayback();
+        }
       }
     }
 
@@ -516,7 +565,7 @@ export function initShadowPlay(container) {
     const floorY = H - 56;
 
     // 1. Warm backlit oiled-paper screen with authentic lamp vignette
-    const flicker = 1 + Math.sin(now * 0.008) * 0.025 + Math.cos(now * 0.019) * 0.015;
+    const flicker = 1 + Math.sin(t * 1000 * 0.008) * 0.025 + Math.cos(t * 1000 * 0.019) * 0.015;
     const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 24, W * 0.5, H * 0.5, W * 0.62);
     bg.addColorStop(0, `rgba(255, 244, 208, ${0.98 * flicker})`);
     bg.addColorStop(0.5, 'rgba(232, 186, 114, 0.96)');
@@ -657,8 +706,8 @@ export function initShadowPlay(container) {
 
     // Warm dust motes drifting in the lamp beam
     for (const m of motes) {
-      m.y += m.vy * dt;
-      m.x += m.vx * dt;
+      m.y += m.vy * (playing ? dt : 0);
+      m.x += m.vx * (playing ? dt : 0);
       if (m.y < 30) { m.y = floorY; m.x = Math.random() * W; }
       ctx.fillStyle = `rgba(255, 236, 188, ${m.a})`;
       ctx.beginPath();

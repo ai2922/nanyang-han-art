@@ -994,3 +994,16 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
   font: 700 15px/1.6 var(--serif);
   color: #3a2b20;
 }
+.shadow-play .scene3d-bar { gap: 7px; }
+.shadow-play .scene3d-bar button { min-height: 42px; }
+.shadow-play [data-stage-replay] { border-color: #98794b; }
+.shadow-play .shadow-stage { border-radius: 7px; }
+.shadow-play .shadow-canvas { touch-action: pan-y; cursor: grab; }
+.shadow-play .shadow-canvas:active { cursor: grabbing; }
+.shadow-play .shadow-canvas:focus-visible { outline: 3px solid #fff0be; outline-offset: -5px; }
+.stage-act-status { color: #6a3d2c; font-size: .87rem; font-weight: 700; margin: 10px 0 5px; }
+.shadow-caption { line-height: 1.65; }
+@media (max-width: 560px) {
+  .shadow-play .scene3d-bar button { font-size: 14px; }
+  .shadow-play .shadow-caption { padding-inline: 9px; }
+}

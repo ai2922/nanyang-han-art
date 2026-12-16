@@ -16,9 +16,9 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=opt-12">
+<link rel="stylesheet" href="./exhibition.css?v=shadow-stage-1">
 
-<script type="module" src="./exhibition.js?v=opt-11"></script>
+<script type="module" src="./exhibition.js?v=shadow-stage-1"></script>
 
 </head>
 
@@ -185,17 +185,19 @@
 
       <details class="shadow-play" id="feast-shadow">
         <summary>汉画皮影戏 · 幕布演绎鸿门宴</summary>
-        <p class="scene3d-note">以汉画像石剪影风格演绎四幕《鸿门宴》皮影戏。可切换剧目、开启锣鼓声，或直接在宣纸幕布上拖动鼠标操控项庄舞剑。</p>
+        <p class="scene3d-note">依《史记》与画像石演绎。选一幕可以停在该幕。横拖幕布或聚焦后按左右方向键控制项庄的剑。</p>
         <div class="scene3d-bar" role="group" aria-label="皮影戏剧目控制">
-          <button type="button" data-shadow-act="0" aria-pressed="false">第一幕 · 设宴</button>
-          <button type="button" data-shadow-act="1" aria-pressed="true">第二幕 · 舞剑</button>
+          <button type="button" data-shadow-act="0" aria-pressed="true">第一幕 · 设宴</button>
+          <button type="button" data-shadow-act="1" aria-pressed="false">第二幕 · 舞剑</button>
           <button type="button" data-shadow-act="2" aria-pressed="false">第三幕 · 护主</button>
           <button type="button" data-shadow-act="3" aria-pressed="false">第四幕 · 定格</button>
           <button type="button" data-shadow-play aria-pressed="true">暂停演绎</button>
           <button type="button" data-shadow-sound aria-pressed="false">锣鼓声：关</button>
+          <button type="button" data-stage-replay>从头连播</button>
         </div>
+        <p class="stage-act-status" aria-live="polite"></p>
         <div class="shadow-stage">
-          <canvas class="shadow-canvas" width="960" height="380" aria-label="鸿门宴皮影戏互动幕布"></canvas>
+          <canvas class="shadow-canvas" tabindex="0" width="960" height="380" aria-label="鸿门宴皮影戏互动幕布"></canvas>
         </div>
         <p class="shadow-caption" aria-live="polite"></p>
       </details>
@@ -383,16 +385,18 @@
       </details>
       <details class="shadow-play" id="aq-shadow">
         <summary>汉画皮影戏 · 许阿瞿的童戏与百戏</summary>
-        <p class="scene3d-note">按画像石经典的「上层童戏、下层百戏、左侧铭文」三区结构演绎皮影戏。可切换剧目、开启五声汉乐伴奏，或在幕布上左右拖动牵引鸟形鸠车。</p>
+        <p class="scene3d-note">依画像石上下两层演绎。选一幕可以停在该幕。横拖幕布或聚焦后按左右方向键移动鸠车。</p>
         <div class="scene3d-bar" role="group" aria-label="许阿瞿皮影戏剧目控制">
-          <button type="button" data-aq-act="0" aria-pressed="false">第一幕 · 童戏</button>
+          <button type="button" data-aq-act="0" aria-pressed="true">第一幕 · 童戏</button>
           <button type="button" data-aq-act="1" aria-pressed="false">第二幕 · 百戏</button>
-          <button type="button" data-aq-act="2" aria-pressed="true">第三幕 · 同台</button>
+          <button type="button" data-aq-act="2" aria-pressed="false">第三幕 · 同台</button>
           <button type="button" data-aq-play aria-pressed="true">暂停演绎</button>
           <button type="button" data-aq-sound aria-pressed="false">汉乐伴奏：关</button>
+          <button type="button" data-stage-replay>从头连播</button>
         </div>
+        <p class="stage-act-status" aria-live="polite"></p>
         <div class="shadow-stage">
-          <canvas class="shadow-canvas" width="960" height="440" aria-label="许阿瞿画像石皮影戏互动幕布"></canvas>
+          <canvas class="shadow-canvas" tabindex="0" width="960" height="440" aria-label="许阿瞿画像石皮影戏互动幕布"></canvas>
         </div>
         <p class="shadow-caption" aria-live="polite"></p>
       </details>
@@ -578,4 +582,4 @@
 
 </template>
 
-</body></html>
+</body></html>
