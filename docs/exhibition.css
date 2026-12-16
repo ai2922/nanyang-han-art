@@ -1145,3 +1145,44 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
   letter-spacing: 0.08em;
   overflow: hidden;
 }
+
+/* Fit three-column inscription comparison cleanly inside one viewport on desktop & mobile */
+.inscription-pair {
+  max-width: 660px;
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.inscription-pair figure img {
+  width: 100%;
+  height: min(64vh, 520px);
+  object-fit: contain;
+  background: #23201c;
+}
+.inscription-transcript-card .inscription-transcript {
+  height: min(64vh, 520px);
+  flex: none;
+  padding: 10px 6px;
+  font-size: clamp(9px, 0.95vw, 13px);
+  line-height: 1.45;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 680px) {
+  .inscription-pair {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .inscription-pair figcaption {
+    font-size: 11px;
+    padding: 5px 2px;
+  }
+  .inscription-pair figure img,
+  .inscription-transcript-card .inscription-transcript {
+    height: min(56vh, 380px);
+  }
+  .inscription-transcript-card .inscription-transcript {
+    font-size: 8.5px;
+    padding: 6px 3px;
+    letter-spacing: 0.02em;
+  }
+}
