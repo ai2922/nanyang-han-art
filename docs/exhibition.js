@@ -116,8 +116,8 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (focusedDetail) {
       const u = Number(focusedDetail.dataset.x) / 100;
       const v = Number(focusedDetail.dataset.y) / 100;
-      reticle.style.left = `px`;
-      reticle.style.top = `px`;
+      reticle.style.left = `${width / 2 + x + (u - 0.5) * fitWidth * scale}px`;
+      reticle.style.top = `${height / 2 + y + (v - 0.5) * fitHeight * scale}px`;
       reticle.classList.add('is-visible');
     } else {
       reticle.classList.remove('is-visible');
@@ -328,13 +328,24 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (film.open) loadFilm();
     else video.pause();
   });
-  for (const chapter of film.querySelectorAll('[data-time]')) {
+  const chapters = [...film.querySelectorAll('[data-time]')];
+  for (const chapter of chapters) {
     chapter.addEventListener('click', () => {
       loadFilm();
       video.currentTime = Number(chapter.dataset.time);
       video.play().catch(() => {});
     });
   }
+  video.addEventListener('timeupdate', () => {
+    const cur = video.currentTime;
+    let active = null;
+    for (const ch of chapters) {
+      if (cur + 0.15 >= Number(ch.dataset.time)) active = ch;
+    }
+    for (const ch of chapters) {
+      ch.setAttribute('aria-pressed', String(ch === active));
+    }
+  });
 }
 
 const brightnessPalette = [
@@ -915,7 +926,7 @@ if (shadowPlay) {
     if (!shadowPlay.open || loadedShadow) return;
     loadedShadow = true;
     try {
-      const mod = await import('./shadow-play.js?v=stage-1');
+      const mod = await import('./shadow-play.js?v=han-2');
       mod.initShadowPlay(shadowPlay);
     } catch {
       loadedShadow = false;
@@ -933,7 +944,7 @@ if (aqShadow) {
     if (!aqShadow.open || loadedAqShadow) return;
     loadedAqShadow = true;
     try {
-      const mod = await import('./aq-shadow-play.js?v=stage-1');
+      const mod = await import('./aq-shadow-play.js?v=han-2');
       mod.initAqShadowPlay(aqShadow);
     } catch {
       loadedAqShadow = false;

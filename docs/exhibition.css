@@ -1199,3 +1199,24 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
     height: min(56vh, 380px);
   }
 }
+
+/* === Final Museum Polish: Active Film Chapters, Contextual Xu Aqu Note & Mobile Labels === */
+.film-chapters button[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 2px solid var(--red);
+}
+.exhibit[data-exhibit="aq"] .reading-side:has(.focus-list button[aria-pressed="true"]) .observation {
+  display: block !important;
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: #efe8d9;
+  border-left: 3px solid var(--red);
+  color: #3e3226;
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .figure-names { height: 46px; }
+  .figure-names strong { font-size: 12px; }
+  .figure-names span { font-size: 9.5px; }
+}
