@@ -6,8 +6,8 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=deepseek-guide-1">
-<script type="module" src="./exhibition.js?v=deepseek-guide-2"></script>
+<link rel="stylesheet" href="./exhibition.css?v=guide-chat-1">
+<script type="module" src="./exhibition.js?v=guide-chat-1"></script>
 </head>
 <body>
 <a class="skip" href="#exhibits">跳到藏品</a>
@@ -221,7 +221,18 @@
       </details>
     </article>
     <section class="guide" id="guide" aria-labelledby="guide-title">
-      <div><p class="kicker">读图时有疑问</p><h2 id="guide-title">导览问答</h2><p>用 DeepSeek 聊天、问问题，也可以直接查馆藏资料。</p></div>
+      <div class="guide-heading">
+        <div><h2 id="guide-title">导览问答</h2><p>用 DeepSeek 聊天、追问，也可以直接查馆藏资料。</p></div>
+        <button id="clear-chat" class="ask-catalog" type="button" hidden>清空对话</button>
+      </div>
+      <div id="answer" class="chat-log" role="log" aria-label="对话记录" tabindex="0" hidden></div>
+      <div class="examples" aria-label="示例问题">
+        <button type="button">项伯在哪儿？</button>
+        <button type="button">什么是拓片？</button>
+        <button type="button">什么是鸠车？</button>
+        <button type="button">两件藏品有什么区别？</button>
+        <button type="button">许阿瞿几岁？</button>
+      </div>
       <form id="ask-form">
         <label for="ask-input">你的问题</label>
         <div class="ask-row"><input id="ask-input" maxlength="160" placeholder="例如：鸠车是什么？" required></div>
@@ -230,8 +241,6 @@
           <button type="submit" class="ask-catalog" data-ask-mode="catalog">查馆藏资料</button>
         </div>
       </form>
-      <div class="examples"><button>项伯在哪儿？</button><button>什么是拓片？</button><button>什么是鸠车？</button><button type="button">两件藏品有什么区别？</button><button>许阿瞿几岁？</button></div>
-      <div id="answer" role="status" aria-live="polite"></div>
     </section>
     <details class="methods" id="media-methods"><summary>数字展览是怎样做成的</summary>
       <ol>

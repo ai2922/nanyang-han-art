@@ -586,6 +586,82 @@ const answer = document.querySelector('#answer');
 const api = document.documentElement.dataset.guideApi || (document.documentElement.dataset.publishMode === 'static' ? '' : '/api/ask');
 let request;
 let knowledge;
+const clearChat = document.querySelector('#clear-chat');
+const examples = [...document.querySelectorAll('.examples button')];
+const sendButtons = [...form.querySelectorAll('button[type=submit]'), ...examples];
+const storageKey = 'shishangyouhan-guide-chat-v1';
+const maxTurns = 24;
+let turns = loadTurns();
+
+function loadTurns() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(turn => turn && typeof turn.question === 'string' &&
+      typeof turn.answer === 'string' && typeof turn.label === 'string').slice(-maxTurns);
+  } catch {
+    return [];
+  }
+}
+
+function saveTurns() {
+  try {
+    if (turns.length) localStorage.setItem(storageKey, JSON.stringify(turns));
+    else localStorage.removeItem(storageKey);
+  } catch {
+    // The current page still supports chat when browser storage is unavailable.
+  }
+}
+
+function addBubble(role, label, content, sources = []) {
+  const bubble = document.createElement('article');
+  bubble.className = 'chat-message chat-' + role;
+  const heading = document.createElement('div');
+  heading.className = 'chat-label';
+  heading.textContent = label;
+  const text = document.createElement('p');
+  text.textContent = content;
+  bubble.append(heading, text);
+  for (const source of findGuideSources(sources)) {
+    const link = document.createElement('a');
+    link.textContent = source.label;
+    link.href = source.href;
+    bubble.append(link);
+  }
+  answer.append(bubble);
+}
+
+function renderTurns(pending) {
+  answer.hidden = !turns.length && !pending;
+  clearChat.hidden = answer.hidden;
+  answer.replaceChildren();
+  for (const turn of turns) {
+    addBubble('user', '你', turn.question);
+    addBubble('assistant', turn.label, turn.answer, turn.sources);
+  }
+  if (pending) {
+    addBubble('user', '你', pending.question);
+    addBubble('assistant', pending.label, '正在生成回复…');
+  }
+  answer.scrollTop = answer.scrollHeight;
+}
+
+function setSending(sending) {
+  for (const button of sendButtons) button.disabled = sending;
+}
+
+clearChat.addEventListener('click', () => {
+  request?.abort();
+  request = undefined;
+  turns = [];
+  saveTurns();
+  renderTurns();
+  setSending(false);
+  field.value = '';
+  field.focus();
+});
+
+renderTurns();
 
 function findGuideSources(sources) {
   if (!Array.isArray(sources)) return [];
@@ -600,7 +676,7 @@ function findGuideSources(sources) {
   });
 }
 
-async function askDeepSeek(question, signal) {
+async function askDeepSeek(question, history, signal) {
   if (!api) return null;
   const upstream = new AbortController();
   const abort = () => upstream.abort();
@@ -611,7 +687,7 @@ async function askDeepSeek(question, signal) {
     const response = await fetch(api, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, history }),
       signal: upstream.signal
     });
     if (!response.ok) return null;
@@ -633,42 +709,48 @@ async function askDeepSeek(question, signal) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const question = field.value.trim();
-  if (!question) return;
-  request?.abort();
+  if (!question || request) return;
   const current = new AbortController();
   request = current;
   const wantsDeepSeek = event.submitter?.dataset.askMode !== 'catalog';
-  answer.textContent = wantsDeepSeek ? '正在向 DeepSeek 查询…' : '正在查找馆藏资料…';
+  const history = turns.filter(turn => turn.mode === 'deepseek').slice(-4)
+    .flatMap(turn => [
+      { role: 'user', content: turn.question },
+      { role: 'assistant', content: turn.answer }
+    ]);
+  field.value = '';
+  setSending(true);
+  renderTurns({ question, label: wantsDeepSeek ? 'DeepSeek' : '馆藏资料库' });
+  let result;
   try {
-    let result = wantsDeepSeek ? await askDeepSeek(question, current.signal) : null;
+    result = wantsDeepSeek ? await askDeepSeek(question, history, current.signal) : null;
     if (current.signal.aborted) return;
     if (!result) {
-      knowledge ||= fetch('./guide-data.json?v=museum-2').then(response => {
+      const dataPath = document.documentElement.dataset.publishMode === 'static'
+        ? './guide-data.json?v=museum-2' : '/guide-data.json?v=museum-2';
+      knowledge ||= fetch(dataPath).then(response => {
         if (!response.ok) throw new Error('馆藏资料加载失败');
         return response.json();
       }).catch(error => { knowledge = null; throw error; });
       result = lookup(question, await knowledge);
     }
-    if (current.signal.aborted) return;
-    const mode = document.createElement('p');
-    mode.className = 'answer-mode';
-    if (result.mode === 'deepseek') {
-      mode.textContent = 'DeepSeek · ' + result.model;
-    } else {
-      mode.textContent = wantsDeepSeek ? 'DeepSeek 未返回模型答复，已改查馆藏资料' : '馆藏资料库';
+  } catch {
+    result = { mode: 'error', answer: '资料暂时无法读取，可以重试或查看藏品介绍。', sources: [] };
+  } finally {
+    if (request === current) {
+      request = undefined;
+      setSending(false);
     }
-    const text = document.createElement('p');
-    text.textContent = result.answer;
-    answer.replaceChildren(mode, text);
-    for (const source of findGuideSources(result.sources)) {
-      const link = document.createElement('a');
-      link.textContent = source.label;
-      link.href = source.href;
-      answer.append(link);
-    }
-  } catch { if (!current.signal.aborted) answer.textContent = '资料暂时无法读取，可以重试或查看藏品介绍。'; }
+  }
+  if (current.signal.aborted) return;
+  const label = result.mode === 'deepseek' ? 'DeepSeek · ' + result.model
+    : wantsDeepSeek ? 'DeepSeek 未返回模型答复 · 馆藏资料' : '馆藏资料库';
+  turns = [...turns, { question, answer: result.answer, label, sources: findGuideSources(result.sources), mode: result.mode }].slice(-maxTurns);
+  saveTurns();
+  renderTurns();
 });
-for (const example of document.querySelectorAll('.examples button')) example.addEventListener('click', () => {
+
+for (const example of examples) example.addEventListener('click', () => {
   field.value = example.textContent;
   form.requestSubmit();
 });
