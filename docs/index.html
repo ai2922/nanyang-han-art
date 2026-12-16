@@ -6,8 +6,8 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=media-lab-1">
-<script type="module" src="./exhibition.js?v=media-lab-1"></script>
+<link rel="stylesheet" href="./exhibition.css?v=color-lab-1">
+<script type="module" src="./exhibition.js?v=color-lab-1"></script>
 </head>
 <body>
 <a class="skip" href="#exhibits">跳到藏品</a>
@@ -79,18 +79,23 @@
         </div>
       </div>
       <details class="media-lab" id="feast-lab" data-source="./media/feast.webp">
-        <summary>图像实验 · 刻线增强前后</summary>
-        <p>拖动分界线，比较举剑者衣袖和身后刻线在两种图像里的可见程度。</p>
+        <summary>图像实验 · 彩色增强与亮度图</summary>
+        <p>拖动分界线看原照与增强图，再调强度，观察衣袖、刻线和石面色泽怎样变化。</p>
         <div class="lab-preview">
           <img alt="鸿门宴原石摄影" decoding="async">
-          <img class="lab-enhanced" alt="" aria-hidden="true" decoding="async">
+          <canvas class="lab-enhanced" aria-hidden="true" hidden></canvas>
           <span class="lab-divider" hidden aria-hidden="true"></span>
           <span class="lab-label lab-original-label" hidden>原石照片</span>
           <span class="lab-label lab-enhanced-label" hidden>增强结果</span>
         </div>
-        <label class="lab-slider" hidden>移动对照分界线<input type="range" min="0" max="100" value="50" aria-label="鸿门宴图像对照分界线"></label>
+        <div class="lab-controls" hidden>
+          <label class="lab-slider">移动对照分界线<input data-lab-divider type="range" min="0" max="100" value="50" aria-label="鸿门宴图像对照分界线"></label>
+          <label class="lab-slider">增强强度 <output>60%</output><input data-lab-strength type="range" min="0" max="100" value="60" aria-label="鸿门宴增强强度"></label>
+          <label class="lab-map-toggle"><input data-lab-map type="checkbox"> 用彩色亮度图查看亮暗</label>
+        </div>
+        <div class="lab-legend" hidden><span>暗</span><span class="lab-legend-colors"></span><span>亮</span><span>颜色表示图像亮度</span></div>
         <p class="lab-result" role="status"></p>
-        <p class="lab-method"><strong>处理过程</strong> 浏览器用 Canvas 读取照片的像素，按 RGB 加权计算灰度，再把灰度第 9 到第 91 百分位拉伸到 0–255。照片与增强图逐像素对齐。增强可能同时放大石面磨损和噪声。</p>
+        <p class="lab-method"><strong>处理过程</strong> 浏览器根据亮度分布调整明暗，再轻微强化局部细节、调整饱和度，保留石材色泽。强度控制原照与处理结果的混合比例。亮度图用固定色标表示处理后的亮暗，无法据此读出石刻深度。</p>
       </details>
       <details class="film" data-video="./media/hongmen-story.mp4?v=gallery-3">
         <summary>看短片 · 一场宴席，如何刻在石上</summary><p class="film-note">短片含中文字幕。三维画面依据拓片演绎。片中对画面左侧人物采用一种解读，可对照上方展签。</p><video controls playsinline preload="none" poster="./media/feast.webp" aria-label="鸿门宴讲解短片"></video>
@@ -164,18 +169,23 @@
         </div>
       </div>
       <details class="media-lab" id="aq-lab" data-source="./media/aq.webp">
-        <summary>图像实验 · 刻线增强前后</summary>
-        <p>拖动分界线，比较左侧铭文的细线与石面纹理。</p>
+        <summary>图像实验 · 彩色增强与亮度图</summary>
+        <p>拖动分界线看原照与增强图，再调强度，观察左侧铭文和石面纹理怎样变化。</p>
         <div class="lab-preview">
           <img alt="许阿瞿画像石原石摄影" decoding="async">
-          <img class="lab-enhanced" alt="" aria-hidden="true" decoding="async">
+          <canvas class="lab-enhanced" aria-hidden="true" hidden></canvas>
           <span class="lab-divider" hidden aria-hidden="true"></span>
           <span class="lab-label lab-original-label" hidden>原石照片</span>
           <span class="lab-label lab-enhanced-label" hidden>增强结果</span>
         </div>
-        <label class="lab-slider" hidden>移动对照分界线<input type="range" min="0" max="100" value="50" aria-label="许阿瞿画像石图像对照分界线"></label>
+        <div class="lab-controls" hidden>
+          <label class="lab-slider">移动对照分界线<input data-lab-divider type="range" min="0" max="100" value="50" aria-label="许阿瞿画像石图像对照分界线"></label>
+          <label class="lab-slider">增强强度 <output>60%</output><input data-lab-strength type="range" min="0" max="100" value="60" aria-label="许阿瞿画像石增强强度"></label>
+          <label class="lab-map-toggle"><input data-lab-map type="checkbox"> 用彩色亮度图查看亮暗</label>
+        </div>
+        <div class="lab-legend" hidden><span>暗</span><span class="lab-legend-colors"></span><span>亮</span><span>颜色表示图像亮度</span></div>
         <p class="lab-result" role="status"></p>
-        <p class="lab-method"><strong>处理过程</strong> 浏览器用 Canvas 读取照片的像素，按 RGB 加权计算灰度，再把灰度第 9 到第 91 百分位拉伸到 0–255。照片与增强图逐像素对齐。增强可能同时放大石面磨损和噪声。</p>
+        <p class="lab-method"><strong>处理过程</strong> 浏览器根据亮度分布调整明暗，再轻微强化局部细节、调整饱和度，保留石材色泽。强度控制原照与处理结果的混合比例。亮度图用固定色标表示处理后的亮暗，无法据此读出石刻深度。</p>
       </details>
       <details class="film" data-video="./media/aq-story.mp4?v=gallery-3">
         <summary>看短片 · 许阿瞿的名字</summary><p class="film-note">短片含中文字幕。三维画面依据拓片演绎。</p><video controls playsinline preload="none" poster="./media/aq.webp" aria-label="许阿瞿画像石讲解短片"></video>

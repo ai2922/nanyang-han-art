@@ -310,29 +310,126 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   }
 }
 
+const brightnessPalette = [
+  [24, 30, 73], [41, 99, 149], [44, 157, 148], [230, 178, 73], [255, 244, 183]
+];
+const brightnessColors = Array.from({ length: 256 }, (_, value) => {
+  const position = value / 255 * (brightnessPalette.length - 1);
+  const left = Math.min(Math.floor(position), brightnessPalette.length - 2);
+  const blend = position - left;
+  return brightnessPalette[left].map((channel, index) =>
+    Math.round(channel + (brightnessPalette[left + 1][index] - channel) * blend));
+});
+
+function labPixels(canvas, original) {
+  const ratio = Math.min(1, 1400 / Math.max(original.naturalWidth, original.naturalHeight));
+  canvas.width = Math.round(original.naturalWidth * ratio);
+  canvas.height = Math.round(original.naturalHeight * ratio);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(original, 0, 0, canvas.width, canvas.height);
+  const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+  const input = new Uint8ClampedArray(frame.data);
+  const target = new Uint8ClampedArray(input);
+  const histogram = new Uint32Array(256);
+  const values = new Uint8Array(input.length / 4);
+  for (let pixel = 0; pixel < values.length; pixel++) {
+    const i = pixel * 4;
+    const value = Math.round(.2126 * input[i] + .7152 * input[i + 1] + .0722 * input[i + 2]);
+    values[pixel] = value;
+    histogram[value]++;
+  }
+
+  let low = 0, high = 255, count = 0;
+  while (low < 255 && (count += histogram[low]) < values.length * .04) low++;
+  count = 0;
+  while (high > low && (count += histogram[high]) < values.length * .04) high--;
+  const contrast = Math.min(1.65, 215 / Math.max(1, high - low));
+  const midpoint = (high + low) / 2;
+
+  for (let pixel = 0; pixel < values.length; pixel++) {
+    const i = pixel * 4;
+    const light = values[pixel];
+    const rowStart = Math.floor(pixel / canvas.width) * canvas.width;
+    const rowEnd = rowStart + canvas.width - 1;
+    const surrounding = (
+      values[Math.max(rowStart, pixel - 1)] + values[Math.min(rowEnd, pixel + 1)] +
+      values[pixel < canvas.width ? pixel : pixel - canvas.width] +
+      values[pixel + canvas.width >= values.length ? pixel : pixel + canvas.width]
+    ) / 4;
+    const detail = clamp((light - surrounding) * .45, -7, 7);
+    const adjusted = clamp(132 + (light - midpoint) * contrast + detail, 14, 244);
+    for (let channel = 0; channel < 3; channel++) {
+      target[i + channel] = adjusted + (input[i + channel] - light) * 1.12;
+    }
+  }
+
+  return { context, frame, input, target, low, high };
+}
+
 for (const lab of document.querySelectorAll('.media-lab')) {
   const preview = lab.querySelector('.lab-preview');
-  const [original, processed] = preview.querySelectorAll('img');
-  const slider = lab.querySelector('input');
+  const original = preview.querySelector('img');
+  const canvas = preview.querySelector('canvas');
+  const divider = lab.querySelector('[data-lab-divider]');
+  const strength = lab.querySelector('[data-lab-strength]');
+  const map = lab.querySelector('[data-lab-map]');
+  const output = lab.querySelector('output');
+  const legend = lab.querySelector('.lab-legend');
+  const label = lab.querySelector('.lab-enhanced-label');
   const status = lab.querySelector('.lab-result');
+  let pixels;
+  let animation;
 
-  slider.addEventListener('input', () => {
-    preview.style.setProperty('--divider', slider.value + '%');
-    slider.setAttribute('aria-valuetext', '原石照片占 ' + slider.value + '%');
+  divider.addEventListener('input', () => {
+    preview.style.setProperty('--divider', divider.value + '%');
+    divider.setAttribute('aria-valuetext', '原石照片占 ' + divider.value + '%');
   });
 
+  function renderLab() {
+    const { context, frame, input, target } = pixels;
+    const amount = Number(strength.value) / 100;
+    const colorMap = map.checked;
+    for (let i = 0; i < input.length; i += 4) {
+      const red = input[i] + (target[i] - input[i]) * amount;
+      const green = input[i + 1] + (target[i + 1] - input[i + 1]) * amount;
+      const blue = input[i + 2] + (target[i + 2] - input[i + 2]) * amount;
+      if (colorMap) {
+        const color = brightnessColors[Math.round(.2126 * red + .7152 * green + .0722 * blue)];
+        frame.data[i] = color[0];
+        frame.data[i + 1] = color[1];
+        frame.data[i + 2] = color[2];
+      } else {
+        frame.data[i] = red;
+        frame.data[i + 1] = green;
+        frame.data[i + 2] = blue;
+      }
+    }
+    context.putImageData(frame, 0, 0);
+  }
+
+  function updateLab() {
+    output.value = strength.value + '%';
+    legend.hidden = !map.checked;
+    label.textContent = map.checked ? '伪彩亮度图' : '彩色增强';
+    cancelAnimationFrame(animation);
+    animation = requestAnimationFrame(renderLab);
+  }
+
+  strength.addEventListener('input', updateLab);
+  map.addEventListener('change', updateLab);
+
   lab.addEventListener('toggle', async () => {
-    if (!lab.open || processed.hasAttribute('src')) return;
+    if (!lab.open || original.hasAttribute('src')) return;
     original.src = lab.dataset.source;
     status.textContent = '正在浏览器中处理图像…';
     try {
-      const result = await enhancedImage(lab.dataset.source);
-      processed.src = result.url;
-      await processed.decode();
+      await original.decode();
+      pixels = labPixels(canvas, original);
       for (const control of lab.querySelectorAll('[hidden]')) control.hidden = false;
-      status.textContent = `输入 ${result.width} × ${result.height} 像素。灰度 ${result.black}–${result.white} 拉伸为 0–255。`;
+      updateLab();
+      status.textContent = `处理尺寸 ${canvas.width} × ${canvas.height}。亮度第 4 与第 96 百分位为 ${pixels.low}、${pixels.high}。`;
     } catch {
-      processed.removeAttribute('src');
+      original.removeAttribute('src');
       status.textContent = '处理失败。合上后重新展开可重试。';
     }
   });
