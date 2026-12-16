@@ -475,3 +475,5 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .gallery-task:not(:has(button:not([hidden]))){display:none}
 
 .exhibit-heading .exhibit-idiom{font:700 clamp(17px,2vw,22px) var(--serif);color:var(--red);letter-spacing:.06em}
+
+.essay-fold{border-bottom:1px solid var(--edge);padding:10px 0}.essay-fold summary{cursor:pointer;font:700 21px var(--serif);list-style-position:inside}.essay-fold summary:hover{color:var(--red)}.essay-fold[open] summary{margin-bottom:8px}.essay-fold p{margin:0 0 6px}.essay .source-row{margin-top:14px}
