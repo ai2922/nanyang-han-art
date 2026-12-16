@@ -496,3 +496,8 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .reading-side .observation{display:none}
 
 .gallery-evidence,.reading-side .observation,.task-feedback{display:none !important}
+
+/* Figure names printed along the stone, left to right */
+.figure-names{position:relative;height:38px;margin:0 0 4px;padding:0;list-style:none}
+.figure-names li{position:absolute;top:8px;transform:translateX(-50%);font:700 clamp(14px,1.7vw,19px) var(--serif);white-space:nowrap;color:var(--ink)}
+.figure-names li::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1px solid #9e6043}
