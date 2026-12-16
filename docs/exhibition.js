@@ -248,7 +248,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   taskImage.addEventListener('click', () => selectImage(mode === 'rubbing' ? 'stone' : 'rubbing'));
   taskCompare.addEventListener('click', () => selectImage(mode === 'compare' ? 'stone' : 'compare'));
   taskReset.addEventListener('click', () => {
-    taskActions.querySelector('[data-find]').focus({ preventScroll: true });
+    taskActions.querySelector('[data-find]')?.focus({ preventScroll: true });
     resetDetail();
     selectImage('stone');
   });
