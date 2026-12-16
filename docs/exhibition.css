@@ -1268,12 +1268,14 @@ main [id], .exhibits .exhibit:target, .exhibit .film, .gallery-task{scroll-margi
 .stage-bar button,.act-tabs button,.film-error button,.stage-load button{display:block;min-height:44px;padding:6px 16px;color:#f9e8ce;background:none;border:1px solid #907459;font-size:15px}
 .stage-bar button:hover,.act-tabs button:hover{background:#58402e}
 .stage-bar [data-play]{background:#f7d7a1;color:#382316;font-weight:700;min-width:80px}
+.stage-bar button[data-play]:hover,.stage-bar button[data-play]:focus-visible{background:#ffe4b8;color:#2f1b10}
 .stage-bar [data-expand]{margin-left:auto}
 .act-tabs{margin-block:8px;gap:0}
 .act-tabs button{flex:1;border:0;border-bottom:2px solid #574436;color:#eed2a7}
 .act-tabs button[aria-pressed=true]{color:#ffddaa;background:#483325;border-color:#edb170;font-weight:700}
 .playhouse .stage-hint{color:#d3bea2;margin:5px auto 0;text-align:center;font-size:14px}
 .stage-load{padding:24px;background:#362619;color:#fff0d6}
+.stage-load:not([hidden]){min-height:clamp(320px,58vw,640px);display:grid;place-content:center;text-align:center;gap:12px}
 .stage-load button{display:inline-block}
 .stage-note,.film>.film-note{margin:14px 18px 9px;color:#63513f;font-size:14px}
 .continue{display:inline-block;min-height:44px;padding:5px 0;margin:0 18px 4px;color:#803f29;text-decoration:none;font-weight:600}
