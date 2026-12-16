@@ -492,3 +492,5 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .hero-merged .intro-links{flex-direction:column;align-items:flex-start;gap:10px}.intro-row{display:flex;align-items:center;gap:8px}.intro-label{min-width:5.5em;color:#5e5244;font-size:15px}
 
 .gallery-evidence{display:none}
+
+.reading-side .observation{display:none}
