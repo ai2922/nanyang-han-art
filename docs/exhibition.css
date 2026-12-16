@@ -501,3 +501,10 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .figure-names{position:relative;height:38px;margin:0 0 4px;padding:0;list-style:none}
 .figure-names li{position:absolute;top:8px;transform:translateX(-50%);font:700 clamp(14px,1.7vw,19px) var(--serif);white-space:nowrap;color:var(--ink)}
 .figure-names li::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1px solid #9e6043}
+
+/* Figure action subtitle under each name */
+.figure-names{height:58px;margin:2px 0 6px}
+.figure-names li{text-align:center;line-height:1.25}
+.figure-names strong{display:block;font:700 clamp(14px,1.6vw,18px) var(--serif);color:var(--ink)}
+.figure-names span{display:block;margin-top:2px;font:400 clamp(11px,1.1vw,13px) var(--sans);color:#655b4e}
+@media(max-width:600px){.figure-names{height:48px}.figure-names span{font-size:10px}}
