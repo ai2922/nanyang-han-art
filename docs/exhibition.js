@@ -929,3 +929,21 @@ if (shadowPlay) {
   shadowPlay.addEventListener('toggle', loadShadow);
   if (shadowPlay.open) loadShadow();
 }
+
+// Lazy-load Xu Aqu Shadow Puppet Theater when opened
+const aqShadow = document.querySelector('#aq-shadow');
+if (aqShadow) {
+  let loadedAqShadow = false;
+  async function loadAqShadow() {
+    if (!aqShadow.open || loadedAqShadow) return;
+    loadedAqShadow = true;
+    try {
+      const mod = await import('./aq-shadow-play.js?v=opt-1');
+      mod.initAqShadowPlay(aqShadow);
+    } catch {
+      loadedAqShadow = false;
+    }
+  }
+  aqShadow.addEventListener('toggle', loadAqShadow);
+  if (aqShadow.open) loadAqShadow();
+}

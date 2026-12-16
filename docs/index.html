@@ -18,7 +18,7 @@
 
 <link rel="stylesheet" href="./exhibition.css?v=opt-12">
 
-<script type="module" src="./exhibition.js?v=opt-9"></script>
+<script type="module" src="./exhibition.js?v=opt-10"></script>
 
 </head>
 
@@ -381,6 +381,21 @@
         <p class="source-row"><a href="https://docs.opencv.org/4.12.0/d5/daf/tutorial_py_histogram_equalization.html">OpenCV · CLAHE 方法</a><a href="https://historicengland.org.uk/images-books/publications/multi-light-imaging-heritage-applications/heag069-multi-light-imaging/">Historic England · 多光照文物成像案例</a></p>
         <p class="source-row"><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427">牛天伟 · 河南博物院释文</a><a href="./media/aq-inscription-opencv.png">打开复原图原尺寸</a></p>
       </details>
+      <details class="shadow-play" id="aq-shadow">
+        <summary>汉画皮影戏 · 许阿瞿的童戏与百戏</summary>
+        <p class="scene3d-note">按画像石经典的「上层童戏、下层百戏、左侧铭文」三区结构演绎皮影戏。可切换剧目、开启五声汉乐伴奏，或在幕布上左右拖动牵引鸟形鸠车。</p>
+        <div class="scene3d-bar" role="group" aria-label="许阿瞿皮影戏剧目控制">
+          <button type="button" data-aq-act="0" aria-pressed="false">第一幕 · 童戏</button>
+          <button type="button" data-aq-act="1" aria-pressed="false">第二幕 · 百戏</button>
+          <button type="button" data-aq-act="2" aria-pressed="true">第三幕 · 同台</button>
+          <button type="button" data-aq-play aria-pressed="true">暂停演绎</button>
+          <button type="button" data-aq-sound aria-pressed="false">汉乐伴奏：关</button>
+        </div>
+        <div class="shadow-stage">
+          <canvas class="shadow-canvas" width="960" height="440" aria-label="许阿瞿画像石皮影戏互动幕布"></canvas>
+        </div>
+        <p class="shadow-caption" aria-live="polite"></p>
+      </details>
       <details class="media-lab" id="aq-lab" data-source="./media/aq.webp">
 
         <summary>图像实验 · 亮度曲面对照</summary>
