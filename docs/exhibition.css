@@ -246,3 +246,5 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 @media (max-width: 700px) {
   .guide-dock-ready .chat-log:not([hidden]) + .examples { display: none; }
 }
+
+.exhibit-heading .exhibit-pronunciation { margin: 4px 0 0; color: #655b4e; font-size: 14px; }

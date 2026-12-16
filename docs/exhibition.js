@@ -773,7 +773,7 @@ form.addEventListener('submit', async event => {
     if (current.signal.aborted) return;
     if (!result) {
       const dataPath = document.documentElement.dataset.publishMode === 'static'
-        ? './guide-data.json?v=museum-2' : '/guide-data.json?v=museum-2';
+        ? './guide-data.json?v=pronunciation-1' : '/guide-data.json?v=pronunciation-1';
       knowledge ||= fetch(dataPath).then(response => {
         if (!response.ok) throw new Error('馆藏资料加载失败');
         return response.json();
