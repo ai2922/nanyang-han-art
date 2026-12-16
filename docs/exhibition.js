@@ -586,6 +586,49 @@ const answer = document.querySelector('#answer');
 const api = document.documentElement.dataset.guideApi || (document.documentElement.dataset.publishMode === 'static' ? '' : '/api/ask');
 let request;
 let knowledge;
+
+function findGuideSources(sources) {
+  if (!Array.isArray(sources)) return [];
+  return sources.flatMap(source => {
+    if (!source || typeof source.href !== 'string' || typeof source.label !== 'string') return [];
+    try {
+      const url = new URL(source.href, location.href);
+      return /^https?:$/.test(url.protocol) ? [{ href: url.href, label: source.label }] : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
+async function askDeepSeek(question, signal) {
+  if (!api) return null;
+  const upstream = new AbortController();
+  const abort = () => upstream.abort();
+  const timer = setTimeout(abort, 10000);
+  signal.addEventListener('abort', abort, { once: true });
+
+  try {
+    const response = await fetch(api, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question }),
+      signal: upstream.signal
+    });
+    if (!response.ok) return null;
+    const result = await response.json();
+    const sources = findGuideSources(result?.sources);
+    if (result?.mode !== 'deepseek' || typeof result.answer !== 'string' || !result.answer.trim() || !sources.length) {
+      return null;
+    }
+    return { answer: result.answer, sources, mode: 'deepseek' };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
+  }
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const question = field.value.trim();
@@ -593,27 +636,26 @@ form.addEventListener('submit', async event => {
   request?.abort();
   const current = new AbortController();
   request = current;
-  answer.textContent = '正在查找资料…';
+  const wantsDeepSeek = event.submitter?.dataset.askMode !== 'catalog';
+  answer.textContent = wantsDeepSeek ? '正在向 DeepSeek 查询…' : '正在查找馆藏资料…';
   try {
-    knowledge ||= fetch('./guide-data.json?v=museum-2').then(response => {
-      if (!response.ok) throw new Error('馆藏资料加载失败');
-      return response.json();
-    }).catch(error => { knowledge = null; throw error; });
-    let result = lookup(question, await knowledge);
-    if (!result.sources.length && api && !current.signal.aborted) {
-      try {
-        const response = await fetch(api, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({question}), signal:current.signal });
-        if (response.ok) result = await response.json();
-      } catch (error) { if (error.name === 'AbortError') return; }
+    let result = wantsDeepSeek ? await askDeepSeek(question, current.signal) : null;
+    if (current.signal.aborted) return;
+    if (!result) {
+      knowledge ||= fetch('./guide-data.json?v=museum-2').then(response => {
+        if (!response.ok) throw new Error('馆藏资料加载失败');
+        return response.json();
+      }).catch(error => { knowledge = null; throw error; });
+      result = lookup(question, await knowledge);
     }
     if (current.signal.aborted) return;
     const mode = document.createElement('p');
     mode.className = 'answer-mode';
-    mode.textContent = result.mode === 'deepseek' ? 'DeepSeek · 依据馆藏资料回答' : '馆藏资料库';
+    mode.textContent = result.mode === 'deepseek' ? 'DeepSeek · 馆藏资料解读' : '馆藏资料库';
     const text = document.createElement('p');
     text.textContent = result.answer;
     answer.replaceChildren(mode, text);
-    for (const source of result.sources) {
+    for (const source of findGuideSources(result.sources)) {
       const link = document.createElement('a');
       link.textContent = source.label;
       link.href = source.href;

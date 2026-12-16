@@ -152,3 +152,8 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 }
 
 .viewer > .viewport { width: 100%; }
+
+.ask-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.ask-actions button { min-height: 44px; }
+.ask-catalog { padding: 7px 14px; color: #f7ead3; background: transparent; border: 1px solid #9a8872; }
+.ask-catalog:hover { background: #3f382e; }
