@@ -920,7 +920,7 @@ if (shadowPlay) {
     if (!shadowPlay.open || loadedShadow) return;
     loadedShadow = true;
     try {
-      const mod = await import('./shadow-play.js?v=opt-1');
+      const mod = await import('./shadow-play.js?v=opt-2');
       mod.initShadowPlay(shadowPlay);
     } catch {
       loadedShadow = false;
