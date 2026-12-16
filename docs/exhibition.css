@@ -463,3 +463,11 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .hero-merged .intro-secondary:hover { background: var(--shade); }
 .hero-merged .methods-entry { display: inline-block; margin: 12px 0 0; color: var(--red); font-size: 14px; }
 .hero-merged h2 { font-size: clamp(22px, 2.4vw, 30px); margin-bottom: 12px; }
+
+/* Fix contrast: hero now sits on the light paper background */
+.exhibits .hero-merged .intro-copy > p.hero-tagline { color: #5e5244; font-size: 16px; margin: 14px 0 20px; }
+.exhibits .hero-merged .intro-links a.intro-secondary { color: var(--ink); background: transparent; border-color: #a28c75; }
+.exhibits .hero-merged .intro-links a.intro-secondary:hover { background: var(--shade); }
+.exhibits .hero-merged .intro-links a.action:not(.intro-secondary) { color: #fff3dd; }
+.exhibits .hero-merged a.methods-entry { color: var(--red); }
+.exhibits .hero-merged h1 { font-size: clamp(52px, 5.5vw, 84px); }
