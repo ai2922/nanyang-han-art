@@ -156,3 +156,29 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 @media (max-width: 550px) {
   .lab-surface-pair { grid-template-columns: 1fr; }
 }
+
+/* Keep the exhibit title intact and give the original stone the most space. */
+.intro {
+  grid-template-columns: minmax(330px, .83fr) minmax(0, 1.4fr);
+  gap: clamp(25px, 4vw, 62px);
+  min-height: min(590px, 68vh);
+}
+.intro h1 {
+  font-size: clamp(58px, 7.25vw, 102px);
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.intro-links { display: flex; flex-wrap: wrap; gap: 9px; }
+.intro-links a { min-height: 46px; }
+.intro-secondary { background: transparent; border-color: #a28c75; }
+.intro-secondary:hover { background: #373029; }
+.intro .methods-entry { margin: 12px 0 0; font-size: 14px; }
+.exhibit-heading .kicker { letter-spacing: .10em; }
+.image-credits a { text-decoration-color: #a79782; }
+@media (max-width: 780px) {
+  .intro { grid-template-columns: 1fr; min-height: 0; }
+  .intro h1 { font-size: clamp(48px, 13vw, 88px); }
+  .exhibit:target { scroll-margin-top: 12px; }
+}
+
+.viewer > .viewport { width: 100%; }

@@ -6,7 +6,7 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=sword-tone-1">
+<link rel="stylesheet" href="./exhibition.css?v=collection-layout-1">
 <script type="module" src="./exhibition.js?v=sword-tone-1"></script>
 </head>
 <body>
@@ -17,8 +17,17 @@
 </header>
 <main id="home">
   <section class="intro" aria-labelledby="page-title">
-    <div class="intro-copy"><p class="kicker">南阳汉画博物志</p><h1 id="page-title">石上有汉</h1><p>一席鸿门宴，一段孩童的旧事。<br>在两块画像石上，看见汉人的故事。</p><a href="#exhibits" class="action">开始观展</a> <a class="methods-entry" href="#media-methods">多媒体展示方法</a></div>
-    <figure><img src="./media/feast.webp" alt="南阳市汉画馆藏鸿门宴画像石全幅" fetchpriority="high"><figcaption>鸿门宴画像石 · 南阳市汉画馆藏</figcaption></figure>
+    <div class="intro-copy">
+      <p class="kicker">南阳市汉画馆藏品专题</p>
+      <h1 id="page-title">石上有汉</h1>
+      <p>一席鸿门宴，一段孩童的旧事。<br>在家乡的两块画像石上，看见汉人的故事。</p>
+      <nav class="intro-links" aria-label="从藏品开始观展">
+        <a class="action" href="#feast-story">看鸿门宴</a>
+        <a class="action intro-secondary" href="#aq-story">看许阿瞿画像石</a>
+      </nav>
+      <a class="methods-entry" href="#media-methods">多媒体展示方法</a>
+    </div>
+    <figure><img src="./media/feast.webp" alt="南阳市汉画馆藏鸿门宴画像石全幅" width="2240" height="896" fetchpriority="high"><figcaption>鸿门宴画像石 · 南阳市汉画馆藏</figcaption></figure>
   </section>
   <div class="exhibits shell" id="exhibits">
     <section class="museum-intro" id="museum" aria-labelledby="museum-title">
@@ -31,7 +40,10 @@
     </section>
     <div class="collection-bar"><h2>两件画像石</h2><nav aria-label="选择藏品"><a href="#feast-story">鸿门宴</a><a href="#aq-story">许阿瞿画像石</a></nav></div>
     <article class="exhibit" id="feast-story" data-exhibit="feast" aria-labelledby="feast-title">
-      <header class="exhibit-heading"><div><p class="kicker">历史故事</p><h3 id="feast-title">鸿门宴</h3></div><p>汉代画像石<br>南阳市汉画馆藏</p></header>
+      <header class="exhibit-heading">
+        <div><p class="kicker">南阳市汉画馆藏</p><h3 id="feast-title">鸿门宴</h3></div>
+        <p>汉代画像石 · 历史故事</p>
+      </header>
       <section class="gallery-task" aria-labelledby="feast-task">
         <div><h4 id="feast-task">看画面中央举剑的人</h4><p>点一下，放大画面中央，看看那只抬起的手和手里的剑。</p></div>
         <div class="task-actions" hidden>
@@ -42,7 +54,7 @@
         </div>
       </section>
       <div class="viewer" data-stone="./media/feast.webp" data-rubbing="./media/feast-rubbing.webp" data-title="鸿门宴">
-        <div class="viewport" tabindex="0" aria-label="鸿门宴读图，可拖动或使用方向键，使用加减键缩放"><img alt="鸿门宴画像石全幅" src="./media/feast.webp" draggable="false" decoding="async"></div>
+        <div class="viewport" tabindex="0" aria-label="鸿门宴读图，可拖动或使用方向键，使用加减键缩放"><img alt="鸿门宴画像石全幅" src="./media/feast.webp" width="2240" height="896" draggable="false" decoding="async"></div>
       </div>
       <div class="gallery-evidence">
         <p class="task-feedback" aria-live="polite"></p>
@@ -53,9 +65,9 @@
           <a href="https://zh.wikisource.org/wiki/史記/卷007">故事原文 · 《史记·项羽本纪》</a>
         </details>
       </div>
-      <ul class="image-credits">
-        <li><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Hongmen_Banquet.jpg">原石摄影 Windmemories · CC BY-SA 4.0</a></li>
-        <li><a href="http://www.nyhhg.com/gongkaicangpin/983.html">拓片图源 南阳市汉画馆</a></li>
+      <ul class="image-credits" aria-label="影像来源">
+        <li><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Hongmen_Banquet.jpg">原石照片 · Windmemories（CC BY-SA 4.0）</a></li>
+        <li><a href="http://www.nyhhg.com/gongkaicangpin/983.html">拓片出处 · 南阳市汉画馆</a></li>
       </ul>
       <div class="reading-grid">
         <div class="reading-side"><h4>在石上找人物</h4><p>按从右往左的顺序。点名字会放大对应局部。</p>
@@ -127,7 +139,10 @@
       </details>
     </article>
     <article class="exhibit" id="aq-story" data-exhibit="aq" aria-labelledby="aq-title">
-      <header class="exhibit-heading"><div><p class="kicker">镇馆之宝</p><h3 id="aq-title">许阿瞿画像石</h3></div><p>东汉建宁三年 · 公元 170 年<br>1973 年南阳李相公庄出土 · 南阳市汉画馆藏</p></header>
+      <header class="exhibit-heading">
+        <div><p class="kicker">南阳市汉画馆藏</p><h3 id="aq-title">许阿瞿画像石</h3></div>
+        <p>东汉建宁三年 · 公元 170 年<br>1973 年南阳李相公庄出土</p>
+      </header>
       <section class="gallery-task" aria-labelledby="aq-task">
         <div><h4 id="aq-task">看画面上层的鸟形小车</h4><p>点一下，放大画面上层，看看鸟形玩具下面的轮子。</p></div>
         <div class="task-actions" hidden>
@@ -138,7 +153,7 @@
         </div>
       </section>
       <div class="viewer" data-stone="./media/aq.webp" data-rubbing="./media/aq-rubbing.webp" data-title="许阿瞿画像石">
-        <div class="viewport" tabindex="0" aria-label="许阿瞿画像石读图，可拖动或使用方向键，使用加减键缩放"><img alt="许阿瞿画像石全幅" src="./media/aq.webp" draggable="false" decoding="async"></div>
+        <div class="viewport" tabindex="0" aria-label="许阿瞿画像石读图，可拖动或使用方向键，使用加减键缩放"><img alt="许阿瞿画像石全幅" src="./media/aq.webp" width="1800" height="1200" draggable="false" decoding="async"></div>
       </div>
       <div class="gallery-evidence">
         <p class="task-feedback" aria-live="polite"></p>
@@ -150,7 +165,7 @@
           <a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427">查看铭文释读与拓片</a>
         </details>
       </div>
-      <ul class="image-credits"><li><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Xu_Azhai_Enjoying_Dancing_and_Music.jpg">原石摄影 Windmemories · CC BY-SA 4.0</a></li><li><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427">拓片图源 河南博物院</a></li></ul>
+      <ul class="image-credits" aria-label="影像来源"><li><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Xu_Azhai_Enjoying_Dancing_and_Music.jpg">原石照片 · Windmemories（CC BY-SA 4.0）</a></li><li><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427">拓片与释读 · 河南博物院</a></li></ul>
       <div class="reading-grid">
         <div class="reading-side"><h4>从哪里读起</h4><p>从上层、下层和左侧铭文分别看起。</p>
           <div class="focus-list" role="group" aria-label="许阿瞿画面局部">
