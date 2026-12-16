@@ -1007,3 +1007,13 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
   .shadow-play .scene3d-bar button { font-size: 14px; }
   .shadow-play .shadow-caption { padding-inline: 9px; }
 }
+
+/* Three-way inscription comparison: stone -> OpenCV -> official rubbing */
+.inscription-pair {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .inscription-pair {
+    grid-template-columns: 1fr;
+  }
+}

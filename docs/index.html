@@ -16,7 +16,7 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=shadow-stage-1">
+<link rel="stylesheet" href="./exhibition.css?v=opt-13">
 
 <script type="module" src="./exhibition.js?v=without-side-light-1"></script>
 
@@ -336,11 +336,17 @@
             </svg>
           </figure>
           <figure>
-            <figcaption>铭文复原图</figcaption>
-            <img src="./media/aq-inscription-opencv.png" width="232" height="822" loading="lazy" alt="同一原石裁片去噪、校正光照并增强刻线后的铭文">
+            <figcaption>铭文复原图（OpenCV 增强）</figcaption>
+            <img src="./media/aq-inscription-opencv.png" width="232" height="822" loading="lazy" alt="同一原石裁片去噪、校正光照并增强刻线后的铭文">
+          </figure>
+          <figure>
+            <figcaption>官方拓片对照（河南博物院）</figcaption>
+            <svg class="inscription-photo" viewBox="0 12 115 408" role="img" aria-label="河南博物院官方拓片中的左侧六列铭文">
+              <image href="./media/aq-rubbing.webp" width="800" height="466"/>
+            </svg>
           </figure>
         </div>
-        <p>右图用 OpenCV 对同一张原石照片的同一裁片做数字图像处理。两幅图均为 232 × 822 像素。</p>
+        <p>中图用 OpenCV 对左侧原石照片的同一裁片（232 × 822 像素）做数字图像增强；右图附上河南博物院官方拓片对应区域，方便三图并排对照辨读。</p>
         <ol>
           <li><strong>灰度化与双边滤波</strong> 邻域直径 5 像素，灰度域 σ=18、空间域 σ=2。压低细碎噪声，并尽量保留刻线边缘。</li>
           <li><strong>光照校正</strong> 用 σ=16 像素的高斯模糊估计缓慢变化的背景亮度，再逐像素相除，将结果归一到以 135 为参考的灰度。</li>
