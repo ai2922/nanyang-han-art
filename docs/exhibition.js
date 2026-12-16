@@ -659,7 +659,7 @@ function saveTurns() {
   }
 }
 
-function addBubble(role, label, content, sources = []) {
+function addBubble(role, label, content, sources = [], traceId) {
   const bubble = document.createElement('article');
   bubble.className = 'chat-message chat-' + role;
   const heading = document.createElement('div');
@@ -674,6 +674,11 @@ function addBubble(role, label, content, sources = []) {
     link.href = source.href;
     bubble.append(link);
   }
+  if (typeof traceId === 'string' && /^[a-f0-9-]{36}$/i.test(traceId)) {
+    const trace = document.createElement('small');
+    trace.textContent = '追踪号 ' + traceId.slice(0, 8);
+    bubble.append(trace);
+  }
   answer.append(bubble);
 }
 
@@ -683,7 +688,7 @@ function renderTurns(pending) {
   answer.replaceChildren();
   for (const turn of turns) {
     addBubble('user', '你', turn.question);
-    addBubble('assistant', turn.label, turn.answer, turn.sources);
+    addBubble('assistant', turn.label, turn.answer, turn.sources, turn.traceId);
   }
   if (pending) {
     addBubble('user', '你', pending.question);
@@ -723,10 +728,10 @@ function findGuideSources(sources) {
 }
 
 async function askDeepSeek(question, history, signal) {
-  if (!api) return null;
+  if (!api) return { fallbackReason: 'unconfigured' };
   const upstream = new AbortController();
   const abort = () => upstream.abort();
-  const timer = setTimeout(abort, 10000);
+  const timer = setTimeout(abort, 23000);
   signal.addEventListener('abort', abort, { once: true });
 
   try {
@@ -736,16 +741,16 @@ async function askDeepSeek(question, history, signal) {
       body: JSON.stringify({ question, history }),
       signal: upstream.signal
     });
-    if (!response.ok) return null;
+    if (!response.ok) return { fallbackReason: response.status === 429 ? 'local_rate_limit' : 'backend_http' };
     const result = await response.json();
     const sources = findGuideSources(result?.sources);
     if (result?.mode !== 'deepseek' || typeof result.answer !== 'string' || !result.answer.trim() ||
         typeof result.responseId !== 'string' || !result.responseId || typeof result.model !== 'string' || !result.model) {
-      return null;
+      return { fallbackReason: result?.fallbackReason || 'invalid_response', traceId: result?.traceId };
     }
     return { answer: result.answer, sources, mode: 'deepseek', model: result.model };
   } catch {
-    return null;
+    return { fallbackReason: upstream.signal.aborted ? 'request_timeout' : 'browser_network' };
   } finally {
     clearTimeout(timer);
     signal.removeEventListener('abort', abort);
@@ -768,8 +773,13 @@ form.addEventListener('submit', async event => {
   setSending(true);
   renderTurns({ question, label: wantsDeepSeek ? 'DeepSeek' : '馆藏资料库' });
   let result;
+  let fallbackReason;
+  let traceId;
   try {
-    result = wantsDeepSeek ? await askDeepSeek(question, history, current.signal) : null;
+    const remote = wantsDeepSeek ? await askDeepSeek(question, history, current.signal) : null;
+    fallbackReason = remote?.fallbackReason;
+    traceId = remote?.traceId;
+    result = remote?.mode === 'deepseek' ? remote : null;
     if (current.signal.aborted) return;
     if (!result) {
       const dataPath = document.documentElement.dataset.publishMode === 'static'
@@ -789,9 +799,21 @@ form.addEventListener('submit', async event => {
     }
   }
   if (current.signal.aborted) return;
+  const failureLabels = {
+    upstream_timeout: 'DeepSeek 响应超时',
+    request_timeout: '模型请求等待超时',
+    local_rate_limit: '请求太频繁，请稍后重试',
+    provider_rate_limit: 'DeepSeek 正在限流',
+    upstream_http: 'DeepSeek 服务暂不可用',
+    upstream_network: '服务端暂时无法连到 DeepSeek',
+    backend_http: '问答服务暂不可用',
+    browser_network: '当前网络暂时无法连接问答服务',
+    invalid_response: 'DeepSeek 回答格式异常',
+    unconfigured: 'DeepSeek 尚未配置'
+  };
   const label = result.mode === 'deepseek' ? 'DeepSeek · ' + result.model
-    : wantsDeepSeek ? 'DeepSeek 未返回模型答复 · 馆藏资料' : '馆藏资料库';
-  turns = [...turns, { question, answer: result.answer, label, sources: findGuideSources(result.sources), mode: result.mode }].slice(-maxTurns);
+    : wantsDeepSeek ? (failureLabels[fallbackReason] || 'DeepSeek 未返回答复') + ' · 馆藏资料' : '馆藏资料库';
+  turns = [...turns, { question, answer: result.answer, label, sources: findGuideSources(result.sources), mode: result.mode, traceId }].slice(-maxTurns);
   saveTurns();
   renderTurns();
 });
