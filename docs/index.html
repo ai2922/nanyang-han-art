@@ -16,7 +16,7 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=collection-cover-1">
+<link rel="stylesheet" href="./exhibition.css?v=opt-15">
 
 <script type="module" src="./exhibition.js?v=visit-shortcuts-1"></script>
 
@@ -341,6 +341,10 @@
             <figcaption>铭文复原图（OpenCV 增强）</figcaption>
             <img src="./media/aq-inscription-opencv.png" width="232" height="822" loading="lazy" alt="同一原石裁片去噪、校正光照并增强刻线后的铭文">
           </figure>
+          <figure>
+            <figcaption>官方铭文拓片特写（河南博物院）</figcaption>
+            <img src="./media/aq-inscription-official.jpg" loading="lazy" alt="河南博物院官方高清铭文拓片特写，六列隶书清晰可读">
+          </figure>
           <figure class="inscription-transcript-card">
             <figcaption>官方释文对照（竖排右起）</figcaption>
             <div class="inscription-transcript" aria-label="许阿瞿画像石左侧六列铭文官方释文">
@@ -353,7 +357,7 @@
             </div>
           </figure>
         </div>
-        <p>中图用 OpenCV 对左侧原石照片的同一裁片（232 × 822 像素）做数字图像增强；右图附上依河南博物院释读整理的六列竖排释文（「□」表示原石漫漶残缺字），方便三栏并排逐字对照。</p>
+        <p>四栏并排对照：依次为原石铭文局部、OpenCV 数字增强复原图、河南博物院官方铭文拓片特写，以及六列竖排释文（「□」表示原石漫漶残缺字）。</p>
         <ol>
           <li><strong>灰度化与双边滤波</strong> 邻域直径 5 像素，灰度域 σ=18、空间域 σ=2。压低细碎噪声，并尽量保留刻线边缘。</li>
           <li><strong>光照校正</strong> 用 σ=16 像素的高斯模糊估计缓慢变化的背景亮度，再逐像素相除，将结果归一到以 135 为参考的灰度。</li>

@@ -1094,3 +1094,18 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
   .cover-caption { padding: 9px 8px 10px; }
   .cover-image { aspect-ratio: 1.45; }
 }
+
+/* Four-way inscription comparison: stone -> OpenCV -> official close-up rubbing -> vertical transcript */
+.inscription-pair {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 960px) {
+  .inscription-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .inscription-pair {
+    grid-template-columns: 1fr;
+  }
+}
