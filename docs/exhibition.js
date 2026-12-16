@@ -911,3 +911,21 @@ if (scene3d) {
   scene3d.addEventListener('toggle', load3d);
   if (scene3d.open) load3d();
 }
+
+// Lazy-load Han Shadow Puppet Theater when opened
+const shadowPlay = document.querySelector('#feast-shadow');
+if (shadowPlay) {
+  let loadedShadow = false;
+  async function loadShadow() {
+    if (!shadowPlay.open || loadedShadow) return;
+    loadedShadow = true;
+    try {
+      const mod = await import('./shadow-play.js?v=opt-1');
+      mod.initShadowPlay(shadowPlay);
+    } catch {
+      loadedShadow = false;
+    }
+  }
+  shadowPlay.addEventListener('toggle', loadShadow);
+  if (shadowPlay.open) loadShadow();
+}

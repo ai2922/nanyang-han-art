@@ -957,3 +957,40 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .scene3d-footer .scene3d-status {
   margin: 0;
 }
+
+/* === Han Shadow Puppet Theater === */
+.shadow-play {
+  margin: 0 0 16px;
+  padding: 12px clamp(14px, 3vw, 26px);
+  border: 1px solid var(--edge);
+  background: #efe8d9;
+  scroll-margin-top: 76px;
+}
+.shadow-play summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 4px;
+  transition: color 0.2s ease;
+}
+.shadow-play summary:hover { color: var(--red); }
+.shadow-stage {
+  border: 2px solid #5a261c;
+  background: #2b1a12;
+  box-shadow: 0 8px 24px rgba(32, 18, 10, 0.25);
+  overflow: hidden;
+}
+.shadow-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+.shadow-caption {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--red);
+  background: #f6f0e4;
+  font: 700 15px/1.6 var(--serif);
+  color: #3a2b20;
+}
