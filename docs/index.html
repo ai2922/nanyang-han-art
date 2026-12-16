@@ -6,8 +6,8 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=color-lab-1">
-<script type="module" src="./exhibition.js?v=color-lab-1"></script>
+<link rel="stylesheet" href="./exhibition.css?v=luminance-surface-1">
+<script type="module" src="./exhibition.js?v=luminance-surface-1"></script>
 </head>
 <body>
 <a class="skip" href="#exhibits">跳到藏品</a>
@@ -79,7 +79,7 @@
         </div>
       </div>
       <details class="media-lab" id="feast-lab" data-source="./media/feast.webp">
-        <summary>图像实验 · 彩色增强与亮度图</summary>
+        <summary>图像实验 · 亮度曲面对照</summary>
         <p>拖动分界线看原照与增强图，再调强度，观察衣袖、刻线和石面色泽怎样变化。</p>
         <div class="lab-preview">
           <img alt="鸿门宴原石摄影" decoding="async">
@@ -94,6 +94,20 @@
           <label class="lab-map-toggle"><input data-lab-map type="checkbox"> 用彩色亮度图查看亮暗</label>
         </div>
         <div class="lab-legend" hidden><span>暗</span><span class="lab-legend-colors"></span><span>亮</span><span>颜色表示图像亮度</span></div>
+        <section class="lab-surfaces" aria-label="原照与增强结果的三维亮度对比" hidden>
+          <div class="lab-surface-pair">
+            <figure>
+              <canvas width="360" height="218" role="img" aria-label="原照亮度曲面，像素越亮，曲面越高"></canvas>
+              <figcaption>原照亮度</figcaption>
+            </figure>
+            <figure>
+              <canvas width="360" height="218" role="img" aria-label="增强后的亮度曲面，随增强强度变化"></canvas>
+              <figcaption>增强后亮度 <output data-surface-strength>60%</output></figcaption>
+            </figure>
+          </div>
+          <div class="lab-surface-scale"><span>暗 0</span><span class="lab-legend-colors"></span><span>亮 255</span></div>
+          <p>曲面的两个底轴对应照片位置，高度和颜色表示亮度。两张图使用相同视角和刻度，亮度不代表石刻深度。</p>
+        </section>
         <p class="lab-result" role="status"></p>
         <p class="lab-method"><strong>处理过程</strong> 浏览器根据亮度分布调整明暗，再轻微强化局部细节、调整饱和度，保留石材色泽。强度控制原照与处理结果的混合比例。亮度图用固定色标表示处理后的亮暗，无法据此读出石刻深度。</p>
       </details>
@@ -169,7 +183,7 @@
         </div>
       </div>
       <details class="media-lab" id="aq-lab" data-source="./media/aq.webp">
-        <summary>图像实验 · 彩色增强与亮度图</summary>
+        <summary>图像实验 · 亮度曲面对照</summary>
         <p>拖动分界线看原照与增强图，再调强度，观察左侧铭文和石面纹理怎样变化。</p>
         <div class="lab-preview">
           <img alt="许阿瞿画像石原石摄影" decoding="async">
@@ -184,6 +198,20 @@
           <label class="lab-map-toggle"><input data-lab-map type="checkbox"> 用彩色亮度图查看亮暗</label>
         </div>
         <div class="lab-legend" hidden><span>暗</span><span class="lab-legend-colors"></span><span>亮</span><span>颜色表示图像亮度</span></div>
+        <section class="lab-surfaces" aria-label="原照与增强结果的三维亮度对比" hidden>
+          <div class="lab-surface-pair">
+            <figure>
+              <canvas width="360" height="218" role="img" aria-label="原照亮度曲面，像素越亮，曲面越高"></canvas>
+              <figcaption>原照亮度</figcaption>
+            </figure>
+            <figure>
+              <canvas width="360" height="218" role="img" aria-label="增强后的亮度曲面，随增强强度变化"></canvas>
+              <figcaption>增强后亮度 <output data-surface-strength>60%</output></figcaption>
+            </figure>
+          </div>
+          <div class="lab-surface-scale"><span>暗 0</span><span class="lab-legend-colors"></span><span>亮 255</span></div>
+          <p>曲面的两个底轴对应照片位置，高度和颜色表示亮度。两张图使用相同视角和刻度，亮度不代表石刻深度。</p>
+        </section>
         <p class="lab-result" role="status"></p>
         <p class="lab-method"><strong>处理过程</strong> 浏览器根据亮度分布调整明暗，再轻微强化局部细节、调整饱和度，保留石材色泽。强度控制原照与处理结果的混合比例。亮度图用固定色标表示处理后的亮暗，无法据此读出石刻深度。</p>
       </details>

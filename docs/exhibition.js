@@ -366,6 +366,87 @@ function labPixels(canvas, original) {
   return { context, frame, input, target, low, high };
 }
 
+// Average pixel blocks before plotting to avoid aliasing in the surface preview.
+function sampleLuminance(rgba, width, height, columns, rows) {
+  const grid = new Float32Array(columns * rows);
+  for (let row = 0; row < rows; row++) {
+    const top = Math.floor(row * height / rows);
+    const bottom = Math.floor((row + 1) * height / rows);
+    for (let column = 0; column < columns; column++) {
+      const left = Math.floor(column * width / columns);
+      const right = Math.floor((column + 1) * width / columns);
+      let sum = 0;
+      for (let y = top; y < bottom; y++) {
+        for (let x = left; x < right; x++) {
+          const i = (y * width + x) * 4;
+          sum += .2126 * rgba[i] + .7152 * rgba[i + 1] + .0722 * rgba[i + 2];
+        }
+      }
+      grid[row * columns + column] = sum / ((right - left) * (bottom - top));
+    }
+  }
+  return grid;
+}
+
+function drawLuminanceSurface(canvas, source, target, columns, rows, strength) {
+  const context = canvas.getContext('2d');
+  const project = (x, y, light) => [88 + x * 252 - y * 61, 190 - x * 18 - y * 52 - light / 255 * 104];
+  const lightAt = (column, row) => {
+    const index = row * columns + column;
+    return source[index] + (target[index] - source[index]) * strength;
+  };
+  const point = (column, row, light) => project(column / (columns - 1), row / (rows - 1), light);
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#3d3932';
+  context.strokeStyle = '#9e9486';
+  context.font = '12px "Microsoft YaHei", sans-serif';
+  context.textAlign = 'right';
+  context.textBaseline = 'middle';
+  for (const mark of [0, 64, 128, 192, 255]) {
+    const [x, y] = project(0, 1, mark);
+    context.beginPath();
+    context.moveTo(x - 4, y);
+    context.lineTo(x, y);
+    context.lineTo(...project(1, 1, mark));
+    context.stroke();
+    context.fillText(String(mark), x - 7, y);
+  }
+  context.beginPath();
+  context.moveTo(...project(0, 1, 255));
+  context.lineTo(...project(0, 1, 0));
+  context.lineTo(...project(0, 0, 0));
+  context.lineTo(...project(1, 0, 0));
+  context.stroke();
+
+  for (let row = rows - 2; row >= 0; row--) {
+    for (let column = columns - 2; column >= 0; column--) {
+      const a = lightAt(column, row);
+      const b = lightAt(column + 1, row);
+      const c = lightAt(column + 1, row + 1);
+      const d = lightAt(column, row + 1);
+      const color = brightnessColors[clamp(Math.round((a + b + c + d) / 4), 0, 255)];
+      context.beginPath();
+      context.moveTo(...point(column, row, a));
+      context.lineTo(...point(column + 1, row, b));
+      context.lineTo(...point(column + 1, row + 1, c));
+      context.lineTo(...point(column, row + 1, d));
+      context.closePath();
+      context.fillStyle = `rgb(${color.join(',')})`;
+      context.fill();
+      context.strokeStyle = 'rgba(32,40,52,.16)';
+      context.lineWidth = .65;
+      context.stroke();
+    }
+  }
+  context.fillStyle = '#3d3932';
+  context.lineWidth = 1;
+  context.textAlign = 'center';
+  context.fillText('照片横向', 210, 202);
+  context.fillText('照片纵向', 48, 182);
+  context.fillText('亮度', 29, 19);
+}
+
 for (const lab of document.querySelectorAll('.media-lab')) {
   const preview = lab.querySelector('.lab-preview');
   const original = preview.querySelector('img');
@@ -377,6 +458,10 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   const legend = lab.querySelector('.lab-legend');
   const label = lab.querySelector('.lab-enhanced-label');
   const status = lab.querySelector('.lab-result');
+  const [sourceSurface, resultSurface] = lab.querySelectorAll('.lab-surfaces canvas');
+  const surfaceStrength = lab.querySelector('[data-surface-strength]');
+  const columns = 68;
+  const rows = 44;
   let pixels;
   let animation;
 
@@ -405,10 +490,18 @@ for (const lab of document.querySelectorAll('.media-lab')) {
       }
     }
     context.putImageData(frame, 0, 0);
+    if (amount === 0) {
+      const plotContext = resultSurface.getContext('2d');
+      plotContext.clearRect(0, 0, resultSurface.width, resultSurface.height);
+      plotContext.drawImage(sourceSurface, 0, 0);
+    } else {
+      drawLuminanceSurface(resultSurface, pixels.sourceGrid, pixels.targetGrid, columns, rows, amount);
+    }
   }
 
   function updateLab() {
     output.value = strength.value + '%';
+    surfaceStrength.value = output.value;
     legend.hidden = !map.checked;
     label.textContent = map.checked ? '伪彩亮度图' : '彩色增强';
     cancelAnimationFrame(animation);
@@ -425,6 +518,9 @@ for (const lab of document.querySelectorAll('.media-lab')) {
     try {
       await original.decode();
       pixels = labPixels(canvas, original);
+      pixels.sourceGrid = sampleLuminance(pixels.input, canvas.width, canvas.height, columns, rows);
+      pixels.targetGrid = sampleLuminance(pixels.target, canvas.width, canvas.height, columns, rows);
+      drawLuminanceSurface(sourceSurface, pixels.sourceGrid, pixels.targetGrid, columns, rows, 0);
       for (const control of lab.querySelectorAll('[hidden]')) control.hidden = false;
       updateLab();
       status.textContent = `处理尺寸 ${canvas.width} × ${canvas.height}。亮度第 4 与第 96 百分位为 ${pixels.low}、${pixels.high}。`;

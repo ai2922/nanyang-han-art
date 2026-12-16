@@ -140,3 +140,19 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 @media (max-width: 500px) {
   .lab-controls:not([hidden]) { grid-template-columns: 1fr; gap: 0; }
 }
+
+.lab-surfaces:not([hidden]) {
+  margin-top: 14px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+.lab-surface-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lab-surface-pair figure { margin: 0; background: #faf6ed; border: 1px solid var(--edge); }
+.lab-surface-pair canvas { display: block; width: 100%; height: auto; }
+.lab-surface-pair figcaption { text-align: center; font-size: 14px; font-weight: 700; padding-bottom: 7px; }
+.lab-surface-pair output { color: var(--red); margin-inline-start: 6px; }
+.lab-surface-scale { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 7px; font-size: 13px; }
+.lab-surfaces p { margin: 5px 0 0; font-size: 14px; }
+@media (max-width: 550px) {
+  .lab-surface-pair { grid-template-columns: 1fr; }
+}
