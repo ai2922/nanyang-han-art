@@ -1109,3 +1109,13 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
     grid-template-columns: 1fr;
   }
 }
+
+/* Three-column inscription comparison: official rubbing -> enhanced restoration -> vertical transcript */
+.inscription-pair {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 680px) {
+  .inscription-pair {
+    grid-template-columns: 1fr;
+  }
+}
