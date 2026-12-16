@@ -1042,3 +1042,27 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
   .exhibit-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .exhibit-shortcuts a { justify-content: center; text-align: center; }
 }
+
+/* Vertical official inscription transcription panel */
+.inscription-transcript {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+  min-height: 360px;
+  height: 100%;
+  padding: 16px 12px;
+  background: #23201c;
+  color: #f4e6ce;
+  font: 400 clamp(12px, 1.15vw, 15px)/1.75 var(--serif);
+  letter-spacing: 0.14em;
+  border-top: 1px solid var(--edge);
+  overflow-x: auto;
+}
+.inscription-transcript p {
+  margin: 0;
+  white-space: nowrap;
+}
