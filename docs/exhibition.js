@@ -2,7 +2,6 @@ import { lookup } from './guide.js';
 
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
-let playingFilm;
 const enhancedImages = new Map();
 
 async function enhance(source) {
@@ -81,7 +80,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   const miniature = minimap.querySelector('img');
   const bounds = minimap.querySelector('span');
   const scaleLabel = controls.querySelector('output');
-  const focusControls = [...exhibit.querySelectorAll('.focus-list button')];
+  const focusControls = [...exhibit.querySelectorAll('.focus-list button, .figure-names button')];
   const note = exhibit.querySelector('.observation');
   const taskActions = exhibit.querySelector('.task-actions');
   const taskFeedback = exhibit.querySelector('.task-feedback');
@@ -231,8 +230,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
 
   for (const button of focusControls) button.addEventListener('click', () => {
     showDetail(button);
-    const rect = viewer.getBoundingClientRect();
-    if (rect.bottom < 130 || rect.top > innerHeight - 130) viewer.scrollIntoView({ block:'center' });
+    viewer.scrollIntoView({block:'center', behavior:'instant'});
   });
 
   taskActions.hidden = false;
@@ -247,7 +245,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
         ? (matchMedia('(max-width: 700px)').matches ? 'rubbing' : 'compare')
         : (trigger.dataset.findMode ?? 'stone');
       await selectImage(chosenMode);
-      if (!taskActions.contains(trigger)) taskActions.scrollIntoView({ block: 'start' });
+      if (!taskActions.contains(trigger)) taskActions.closest('.gallery-task').scrollIntoView({ block: 'start', behavior:'instant' });
       taskImage.focus({ preventScroll: true });
     });
   }
@@ -314,13 +312,20 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   });
   const film = exhibit.querySelector('.film');
   const video = film.querySelector('video');
-  video.addEventListener('play', () => {
-    if (playingFilm !== video) playingFilm?.pause();
-    playingFilm = video;
-  });
-  video.addEventListener('pause', () => {
-    if (playingFilm === video) playingFilm = null;
-  });
+  const failure = film.querySelector('.film-error');
+  video.addEventListener('error',()=>{failure.hidden=false;});
+  video.addEventListener('playing',()=>{failure.hidden=true;});
+  failure.querySelector('button').onclick=()=>{
+    video.load();
+    video.play().catch(()=>{failure.hidden=false;});
+  };
+  document.addEventListener('exhibitplay',e=>{if(e.detail!==video) video.pause();});
+  video.addEventListener('play',()=>document.dispatchEvent(new CustomEvent('exhibitplay',{detail:video})));
+  film.querySelector('summary').addEventListener('click',()=>{ if(film.open) video.pause(); });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) video.pause();});
+  new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting && !document.pictureInPictureElement && !document.fullscreenElement) video.pause();
+  }).observe(video);
   function loadFilm() {
     if (!video.hasAttribute('src')) video.src = film.dataset.video;
   }
@@ -329,18 +334,23 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     else video.pause();
   });
   const chapters = [...film.querySelectorAll('[data-time]')];
-  for (const chapter of chapters) {
+  for (const chapter of film.querySelectorAll('[data-time],[data-seek]')) {
     chapter.addEventListener('click', () => {
       loadFilm();
-      video.currentTime = Number(chapter.dataset.time);
-      video.play().catch(() => {});
+      const at = Number(chapter.dataset.time ?? chapter.dataset.seek);
+      if (video.readyState) video.currentTime = at;
+      else video.onloadedmetadata=()=>{video.currentTime=at; video.onloadedmetadata=null;};
+      video.play().catch(error => {
+        if (error.name!=='AbortError') failure.hidden=false;
+      });
+      if (chapter.hasAttribute('data-seek')) video.scrollIntoView({block:'center',behavior:'instant'});
     });
   }
   video.addEventListener('timeupdate', () => {
     const cur = video.currentTime;
     let active = null;
     for (const ch of chapters) {
-      if (cur + 0.15 >= Number(ch.dataset.time)) active = ch;
+      if (cur + 0.01 >= Number(ch.dataset.time)) active = ch;
     }
     for (const ch of chapters) {
       ch.setAttribute('aria-pressed', String(ch === active));
@@ -608,20 +618,26 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   });
 }
 
+// QR links, including links to a section that was opened and then collapsed.
 function openLinkedDetails() {
-  const section = document.getElementById(window.location.hash.slice(1));
-  if (section?.matches('details') && !section.open) {
+  const section = document.getElementById(location.hash.slice(1));
+  if (section?.matches('details')) {
     section.open = true;
-    section.scrollIntoView();
+    requestAnimationFrame(()=>section.scrollIntoView({behavior:'instant'}));
   }
 }
-
-document.querySelector('[data-start-detail]')?.addEventListener('click', () => {
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if(link.hash===location.hash) openLinkedDetails();
+});
+document.querySelector('[data-start-detail]')?.addEventListener('click', event => {
+  event.preventDefault();
   document.querySelector('#feast-detail [data-find]')?.click();
 });
-
 window.addEventListener('hashchange', openLinkedDetails);
 openLinkedDetails();
+if(location.hash==='#feast-detail') document.querySelector('[data-start-detail]').click();
 
 const form = document.querySelector('#ask-form');
 const field = document.querySelector('#ask-input');
@@ -633,6 +649,19 @@ const guidePanel = document.querySelector('#guide');
 const guideLauncher = document.querySelector('#guide-launcher');
 const closeGuide = document.querySelector('#close-guide');
 const visual = window.visualViewport;
+const guideNav = document.querySelector('.masthead a[href="#guide"]');
+const narrowGuide = matchMedia('(max-width: 1179px)');
+let guideTrigger = guideLauncher;
+let exhibitPrefix = '';
+
+function showLatestAnswer() {
+  const latest = answer.lastElementChild;
+  if (!latest || guidePanel.hidden) return;
+  answer.scrollTop = answer.scrollHeight;
+  // Start at the beginning of a long answer.
+  const offset = latest.getBoundingClientRect().top - answer.getBoundingClientRect().top;
+  if (offset < 0) answer.scrollTop += offset - 8;
+}
 
 function adjustGuideViewport() {
   if (!visual) return;
@@ -644,12 +673,18 @@ function setGuideOpen(open, focus) {
   guidePanel.hidden = !open;
   document.body.classList.toggle('guide-open', open);
   guideLauncher.setAttribute('aria-expanded', String(open));
+  guideNav?.setAttribute('aria-expanded', String(open));
   if (open) {
     adjustGuideViewport();
-    answer.scrollTop = answer.scrollHeight;
+    showLatestAnswer();
     if (focus) closeGuide.focus({ preventScroll: true });
-  } else if (focus) {
-    guideLauncher.focus({ preventScroll: true });
+  } else {
+    if (field.value === exhibitPrefix) field.value = '';
+    exhibitPrefix = '';
+    if (focus) {
+      const target = guideTrigger.getClientRects().length ? guideTrigger : guideNav;
+      target?.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -658,22 +693,43 @@ closeGuide.hidden = false;
 guidePanel.classList.add('guide-dock-ready');
 setGuideOpen(location.hash === '#guide', false);
 
-guideLauncher.addEventListener('click', () => setGuideOpen(guidePanel.hidden, true));
+guideLauncher.addEventListener('click', () => {
+  guideTrigger = guideLauncher;
+  setGuideOpen(true, true);
+});
 closeGuide.addEventListener('click', () => setGuideOpen(false, true));
 for (const link of document.querySelectorAll('a[href="#guide"]')) {
   link.addEventListener('click', event => {
     event.preventDefault();
     const exhibitTitle = link.dataset.guideExhibit;
-    setGuideOpen(true, !exhibitTitle);
-    if (exhibitTitle) {
-      if (!field.value.trim()) field.value = '关于《' + exhibitTitle + '》，';
-      field.focus({ preventScroll: true });
-      field.setSelectionRange(field.value.length, field.value.length);
+    if (!exhibitTitle && !guidePanel.hidden) {
+      setGuideOpen(false, false);
+      return;
+    }
+    guideTrigger = link;
+    setGuideOpen(true, true);
+    if (!exhibitTitle) return;
+    const untouched = !field.value.trim() || field.value === exhibitPrefix;
+    exhibitPrefix = '关于《' + exhibitTitle + '》，';
+    if (untouched) field.value = exhibitPrefix;
+    field.setSelectionRange(field.value.length, field.value.length);
+    if (!narrowGuide.matches) field.focus({ preventScroll: true });
+    // Keep the chosen stone above the conversation.
+    const image = link.closest('.exhibit')?.querySelector('.viewport');
+    if (image) {
+      const top = document.querySelector('.masthead')?.getBoundingClientRect().bottom || 0;
+      window.scrollBy({ top: image.getBoundingClientRect().top - top - 8, behavior: 'instant' });
     }
   });
 }
 window.addEventListener('hashchange', () => {
   if (location.hash === '#guide') setGuideOpen(true, false);
+  else if (!guidePanel.hidden && narrowGuide.matches) setGuideOpen(false, false);
+});
+document.querySelector('.masthead')?.addEventListener('click', event => {
+  if (narrowGuide.matches && !guidePanel.hidden && event.target.closest('a:not([href="#guide"])')) {
+    setGuideOpen(false, false);
+  }
 });
 visual?.addEventListener('resize', adjustGuideViewport);
 visual?.addEventListener('scroll', adjustGuideViewport);
@@ -744,8 +800,19 @@ function renderTurns(pending) {
   if (pending) {
     addBubble('user', '你', pending.question);
     addBubble('assistant chat-pending', pending.label, '正在生成回复…');
+  } else if (turns.at(-1)?.retryable) {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'ask-catalog retry-guide';
+    retry.textContent = '重新提问';
+    retry.addEventListener('click', () => {
+      if (!field.value.trim() || field.value === exhibitPrefix) field.value = turns.at(-1).question;
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(field.value.length, field.value.length);
+    });
+    answer.lastElementChild.append(retry);
   }
-  answer.scrollTop = answer.scrollHeight;
+  showLatestAnswer();
 }
 
 function setSending(sending) {
@@ -812,6 +879,11 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const question = field.value.trim();
   if (!question || request) return;
+  if (question === exhibitPrefix) {
+    field.focus({ preventScroll: true });
+    return;
+  }
+  if (narrowGuide.matches) field.blur();
   const current = new AbortController();
   request = current;
   const wantsDeepSeek = event.submitter?.dataset.askMode !== 'catalog';
@@ -834,12 +906,16 @@ form.addEventListener('submit', async event => {
     if (current.signal.aborted) return;
     if (!result) {
       const dataPath = document.documentElement.dataset.publishMode === 'static'
-        ? './guide-data.json?v=pronunciation-1' : '/guide-data.json?v=pronunciation-1';
+        ? './guide-data.json?v=curtain-1' : '/guide-data.json?v=curtain-1';
       knowledge ||= fetch(dataPath).then(response => {
         if (!response.ok) throw new Error('馆藏资料加载失败');
         return response.json();
       }).catch(error => { knowledge = null; throw error; });
-      result = lookup(question, await knowledge);
+      // A long title in the automatic prefix can outrank the actual subject.
+      const catalog = await knowledge;
+      const topic = question.replace(/^关于《(?:鸿门宴|许阿瞿画像石)》，/, '');
+      result = lookup(topic, catalog);
+      if (topic !== question && !result.sources?.length) result = lookup(question, catalog);
     }
   } catch {
     result = { mode: 'error', answer: '资料暂时无法读取，可以重试或查看藏品介绍。', sources: [] };
@@ -864,7 +940,7 @@ form.addEventListener('submit', async event => {
   };
   const label = result.mode === 'deepseek' ? 'DeepSeek · ' + result.model
     : wantsDeepSeek ? (failureLabels[fallbackReason] || 'DeepSeek 未返回答复') + ' · 馆藏资料' : '馆藏资料库';
-  turns = [...turns, { question, answer: result.answer, label, sources: findGuideSources(result.sources), mode: result.mode, traceId }].slice(-maxTurns);
+  turns = [...turns, { question, answer: result.answer, label, sources: findGuideSources(result.sources), mode: result.mode, traceId, retryable: wantsDeepSeek && result.mode !== 'deepseek' }].slice(-maxTurns);
   saveTurns();
   renderTurns();
 });
@@ -876,8 +952,11 @@ for (const example of examples) example.addEventListener('click', () => {
 
 // === Optimization Pass: Reading Progress, Active Nav & Back-to-Top ===
 const masthead = document.querySelector('.masthead');
+const updateHeader = () => document.documentElement.style.setProperty('--topbar',masthead.offsetHeight+'px');
+updateHeader();
+new ResizeObserver(updateHeader).observe(masthead);
 const backToTop = document.querySelector('#back-to-top');
-const navLinks = [...document.querySelectorAll('.masthead nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('.masthead nav a[href^="#"]:not([href="#guide"])')];
 let scrollTicking = false;
 
 function updateScrollUI() {
@@ -906,50 +985,46 @@ if ('IntersectionObserver' in window && navLinks.length) {
   const sections = navLinks
     .map(link => document.getElementById(link.getAttribute('href').slice(1)))
     .filter(Boolean);
-  const navObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        const id = '#' + entry.target.id;
-        for (const link of navLinks) {
-          link.classList.toggle('is-active', link.getAttribute('href') === id);
-        }
-      }
-    }
-  }, { rootMargin: '-25% 0px -60% 0px' });
-  for (const section of sections) navObserver.observe(section);
-}
-
-const shadowPlay = document.querySelector('#feast-shadow');
-if (shadowPlay) {
-  let loadedShadow = false;
-  async function loadShadow() {
-    if (!shadowPlay.open || loadedShadow) return;
-    loadedShadow = true;
-    try {
-      const mod = await import('./shadow-play.js?v=han-2');
-      mod.initShadowPlay(shadowPlay);
-    } catch {
-      loadedShadow = false;
+  function activeSection(){
+    const y = masthead.offsetHeight + innerHeight * .14;
+    const current = sections.find(section=>{
+      const r=section.getBoundingClientRect();
+      return r.top<=y && r.bottom>=y;
+    });
+    for (const link of navLinks) {
+      const selected = link.hash==='#'+current?.id;
+      link.classList.toggle('is-active',selected);
+      if(selected) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
     }
   }
-  shadowPlay.addEventListener('toggle', loadShadow);
-  if (shadowPlay.open) loadShadow();
+  const observer = new ResizeObserver(activeSection);
+  for (const section of sections) observer.observe(section);
+  document.addEventListener('scroll',activeSection,{passive:true});
+  activeSection();
 }
 
-// Lazy-load Xu Aqu Shadow Puppet Theater when opened
-const aqShadow = document.querySelector('#aq-shadow');
-if (aqShadow) {
-  let loadedAqShadow = false;
-  async function loadAqShadow() {
-    if (!aqShadow.open || loadedAqShadow) return;
-    loadedAqShadow = true;
+for (const stage of document.querySelectorAll('.shadow-play')) {
+  let loading=false;
+  const load=async()=>{
+    if(!stage.open||loading) return;
+    loading=true;
+    const status=stage.querySelector('.stage-load');
+    status.textContent='正在准备影偶…';
     try {
-      const mod = await import('./aq-shadow-play.js?v=han-2');
-      mod.initAqShadowPlay(aqShadow);
+      const {initTheatre}=await import('./theatre.js?v=curtain-1');
+      await initTheatre(stage);
     } catch {
-      loadedAqShadow = false;
+      loading=false;
+      status.hidden=false;
+      status.textContent='影偶暂时没有载入。';
+      const retry=document.createElement('button');
+      retry.type='button';
+      retry.textContent='重新载入';
+      retry.onclick=load;
+      status.append(retry);
     }
-  }
-  aqShadow.addEventListener('toggle', loadAqShadow);
-  if (aqShadow.open) loadAqShadow();
+  };
+  stage.addEventListener('toggle',load);
+  load();
 }
