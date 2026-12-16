@@ -890,3 +890,20 @@ if ('IntersectionObserver' in window && navLinks.length) {
   }, { rootMargin: '-25% 0px -60% 0px' });
   for (const section of sections) navObserver.observe(section);
 }
+// Lazy-load 3D Hongmen Banquet viewer when opened
+const scene3d = document.querySelector('#feast-3d');
+if (scene3d) {
+  let loaded3d = false;
+  scene3d.addEventListener('toggle', async () => {
+    if (!scene3d.open || loaded3d) return;
+    loaded3d = true;
+    const status = scene3d.querySelector('.scene3d-status');
+    try {
+      const mod = await import('./hongmen-3d.js?v=opt-1');
+      mod.initHongmen3D(scene3d);
+    } catch {
+      loaded3d = false;
+      if (status) status.textContent = '三维引擎加载失败，请检查网络连接后重新展开重试。';
+    }
+  });
+}

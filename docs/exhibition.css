@@ -546,3 +546,78 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .hero-merged > div p {
   max-width: none;
 }
+
+/* === Interactive 3D Hongmen Banquet Viewer === */
+.scene3d {
+  margin: 0 0 16px;
+  padding: 12px clamp(14px, 3vw, 26px);
+  border: 1px solid var(--edge);
+  background: #efe8d9;
+  scroll-margin-top: 76px;
+}
+.scene3d summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 4px;
+  transition: color 0.2s ease;
+}
+.scene3d summary:hover { color: var(--red); }
+.scene3d-note { font-size: 14px; color: #554838; margin: 8px 0 10px; }
+.scene3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.scene3d-bar button {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #b8a68c;
+  padding: 5px 11px;
+  font-size: 14px;
+  min-height: 36px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.scene3d-bar button[aria-pressed="true"] {
+  background: var(--red);
+  color: #fff3dd;
+  border-color: var(--red);
+}
+.scene3d-bar button:hover:not([aria-pressed="true"]) {
+  background: var(--shade);
+}
+.scene3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 52vh, 520px);
+  background: #1b1916;
+  border: 1px solid #65533f;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.scene3d-stage:active { cursor: grabbing; }
+.scene3d-stage canvas { display: block; width: 100%; height: 100%; }
+.scene3d-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.scene3d-labels[hidden] { display: none; }
+.scene3d-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: rgba(29, 33, 30, 0.84);
+  border: 1px solid rgba(224, 173, 134, 0.55);
+  color: #f6ead8;
+  padding: 2px 7px;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.scene3d-tag[hidden] { display: none; }
+.scene3d-tag strong { display: block; font: 700 13px var(--serif); }
+.scene3d-tag span { display: block; font-size: 11px; color: #e0ad86; }
+.scene3d-status { font-size: 13px; color: #615145; margin: 8px 0 0; }
