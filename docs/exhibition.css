@@ -518,3 +518,31 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 /* Museum photo in left column */
 .hero-merged .museum-photo{margin:18px 0 0}
 .hero-merged .museum-photo img{max-height:240px}
+
+/* Single-column stacked hero: title & actions (top) -> museum photo (middle) -> museum intro (bottom) */
+.museum-intro.hero-merged {
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.hero-merged .intro-copy {
+  max-width: none;
+  margin-left: 0;
+}
+.hero-merged .intro-links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+.hero-merged .intro-label {
+  min-width: auto;
+}
+.hero-merged .museum-photo {
+  margin: 24px 0 0;
+}
+.hero-merged .museum-photo img {
+  max-height: 460px;
+}
+.hero-merged > div p {
+  max-width: none;
+}
