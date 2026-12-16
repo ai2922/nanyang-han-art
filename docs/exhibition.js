@@ -897,28 +897,7 @@ if ('IntersectionObserver' in window && navLinks.length) {
   }, { rootMargin: '-25% 0px -60% 0px' });
   for (const section of sections) navObserver.observe(section);
 }
-// Lazy-load 3D Hongmen Banquet viewer when opened
-const scene3d = document.querySelector('#feast-3d');
-if (scene3d) {
-  let loaded3d = false;
-  async function load3d() {
-    if (!scene3d.open || loaded3d) return;
-    loaded3d = true;
-    const status = scene3d.querySelector('.scene3d-status');
-    if (status) status.textContent = '正在初始化三维场景…';
-    try {
-      const mod = await import('./hongmen-3d.js?v=opt-4');
-      mod.initHongmen3D(scene3d);
-    } catch (err) {
-      loaded3d = false;
-      if (status) status.textContent = '三维引擎加载失败：' + (err?.message || '请检查浏览器 WebGL 支持后重试');
-    }
-  }
-  scene3d.addEventListener('toggle', load3d);
-  if (scene3d.open) load3d();
-}
 
-// Lazy-load Han Shadow Puppet Theater when opened
 const shadowPlay = document.querySelector('#feast-shadow');
 if (shadowPlay) {
   let loadedShadow = false;
