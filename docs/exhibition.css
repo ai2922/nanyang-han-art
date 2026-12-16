@@ -494,3 +494,5 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
 .gallery-evidence{display:none}
 
 .reading-side .observation{display:none}
+
+.gallery-evidence,.reading-side .observation,.task-feedback{display:none !important}
