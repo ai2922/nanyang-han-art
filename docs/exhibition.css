@@ -1186,3 +1186,16 @@ html{scroll-behavior:smooth}::selection{background:#d5b58a;color:#2a2118}
     letter-spacing: 0.02em;
   }
 }
+
+/* 1:1 proportional SVG official transcript matching adjacent 148x600 inscription images */
+.inscription-pair figure .inscription-svg {
+  display: block;
+  width: 100%;
+  height: min(64vh, 520px);
+  background: #23201c;
+}
+@media (max-width: 680px) {
+  .inscription-pair figure .inscription-svg {
+    height: min(56vh, 380px);
+  }
+}
