@@ -3,6 +3,7 @@ import { lookup } from './guide.js';
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
 let playingFilm;
+const enhancedImages = new Map();
 
 async function enhance(source) {
   const original = new Image();
@@ -33,9 +34,20 @@ async function enhance(source) {
     image.data[at] = image.data[at+1] = image.data[at+2] = value;
   }
   context.putImageData(image, 0, 0);
-  return URL.createObjectURL(await new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('无法生成增强图')), 'image/webp', .92);
-  }));
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(result => result ? resolve(result) : reject(new Error('无法生成增强图')), 'image/webp', .92);
+  });
+  return { url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height, black, white };
+}
+
+function enhancedImage(source) {
+  if (!enhancedImages.has(source)) {
+    enhancedImages.set(source, enhance(source).catch(error => {
+      enhancedImages.delete(source);
+      throw error;
+    }));
+  }
+  return enhancedImages.get(source);
 }
 
 for (const exhibit of document.querySelectorAll('.exhibit')) {
@@ -69,7 +81,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   const taskReset = exhibit.querySelector('[data-task-reset]');
   let focusedDetail;
   const points = new Map();
-  let x = 0, y = 0, scale = 1, mode = 'stone', enhanced;
+  let x = 0, y = 0, scale = 1, mode = 'stone';
 
   function dimensions() {
     const width = viewport.clientWidth / (mode === 'compare' ? 2 : 1), height = viewport.clientHeight;
@@ -156,8 +168,8 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (!rubbingPane.hidden && !comparison.hasAttribute('src')) comparison.src = viewer.dataset.rubbing;
     let source = target === 'rubbing' ? viewer.dataset.rubbing : viewer.dataset.stone;
     if (target === 'enhanced') {
-      try { enhanced ||= enhance(source); source = await enhanced; }
-      catch { enhanced = null; if (mode === target) { await selectImage('stone'); note.textContent = '刻线增强暂时不可用。'; } return; }
+      try { source = (await enhancedImage(source)).url; }
+      catch { if (mode === target) { await selectImage('stone'); note.textContent = '刻线增强暂时不可用。'; } return; }
       if (mode !== target) return;
     }
     picture.src = source;
@@ -297,6 +309,45 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     });
   }
 }
+
+for (const lab of document.querySelectorAll('.media-lab')) {
+  const preview = lab.querySelector('.lab-preview');
+  const [original, processed] = preview.querySelectorAll('img');
+  const slider = lab.querySelector('input');
+  const status = lab.querySelector('.lab-result');
+
+  slider.addEventListener('input', () => {
+    preview.style.setProperty('--divider', slider.value + '%');
+    slider.setAttribute('aria-valuetext', '原石照片占 ' + slider.value + '%');
+  });
+
+  lab.addEventListener('toggle', async () => {
+    if (!lab.open || processed.hasAttribute('src')) return;
+    original.src = lab.dataset.source;
+    status.textContent = '正在浏览器中处理图像…';
+    try {
+      const result = await enhancedImage(lab.dataset.source);
+      processed.src = result.url;
+      await processed.decode();
+      for (const control of lab.querySelectorAll('[hidden]')) control.hidden = false;
+      status.textContent = `输入 ${result.width} × ${result.height} 像素。灰度 ${result.black}–${result.white} 拉伸为 0–255。`;
+    } catch {
+      processed.removeAttribute('src');
+      status.textContent = '处理失败。合上后重新展开可重试。';
+    }
+  });
+}
+
+function openLinkedDetails() {
+  const section = document.getElementById(window.location.hash.slice(1));
+  if (section?.matches('details') && !section.open) {
+    section.open = true;
+    section.scrollIntoView();
+  }
+}
+
+window.addEventListener('hashchange', openLinkedDetails);
+openLinkedDetails();
 
 const form = document.querySelector('#ask-form');
 const field = document.querySelector('#ask-input');

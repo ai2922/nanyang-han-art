@@ -6,8 +6,8 @@
 <meta name="description" content="南阳汉画博物志。合看《鸿门宴》和《许阿瞿画像石》的原石、拓片与铭文。">
 <meta name="theme-color" content="#191b18">
 <title>石上有汉 · 南阳汉画博物志</title>
-<link rel="stylesheet" href="./exhibition.css?v=museum-2">
-<script type="module" src="./exhibition.js?v=museum-2"></script>
+<link rel="stylesheet" href="./exhibition.css?v=media-lab-1">
+<script type="module" src="./exhibition.js?v=media-lab-1"></script>
 </head>
 <body>
 <a class="skip" href="#exhibits">跳到藏品</a>
@@ -17,7 +17,7 @@
 </header>
 <main id="home">
   <section class="intro" aria-labelledby="page-title">
-    <div class="intro-copy"><p class="kicker">南阳汉画博物志</p><h1 id="page-title">石上有汉</h1><p>一席鸿门宴，一段孩童的旧事。<br>在两块画像石上，看见汉人的故事。</p><a href="#exhibits" class="action">开始观展</a></div>
+    <div class="intro-copy"><p class="kicker">南阳汉画博物志</p><h1 id="page-title">石上有汉</h1><p>一席鸿门宴，一段孩童的旧事。<br>在两块画像石上，看见汉人的故事。</p><a href="#exhibits" class="action">开始观展</a> <a class="methods-entry" href="#media-methods">多媒体展示方法</a></div>
     <figure><img src="./media/feast.webp" alt="南阳市汉画馆藏鸿门宴画像石全幅" fetchpriority="high"><figcaption>鸿门宴画像石 · 南阳市汉画馆藏</figcaption></figure>
   </section>
   <div class="exhibits shell" id="exhibits">
@@ -78,10 +78,28 @@
           <p class="source-row"><a href="https://zh.wikisource.org/wiki/史記/卷007">《史记·项羽本纪》</a><a href="https://www.nlc.cn/upload/attachments/2023-12-01/ae70fd1c.pdf">国家图书馆《史记》注释</a><a href="https://www.sohu.com/a/1098422575_488387">徐潮海、季伟 · 汉画中的宴饮剑舞</a></p>
         </div>
       </div>
+      <details class="media-lab" id="feast-lab" data-source="./media/feast.webp">
+        <summary>图像实验 · 刻线增强前后</summary>
+        <p>拖动分界线，比较举剑者衣袖和身后刻线在两种图像里的可见程度。</p>
+        <div class="lab-preview">
+          <img alt="鸿门宴原石摄影" decoding="async">
+          <img class="lab-enhanced" alt="" aria-hidden="true" decoding="async">
+          <span class="lab-divider" hidden aria-hidden="true"></span>
+          <span class="lab-label lab-original-label" hidden>原石照片</span>
+          <span class="lab-label lab-enhanced-label" hidden>增强结果</span>
+        </div>
+        <label class="lab-slider" hidden>移动对照分界线<input type="range" min="0" max="100" value="50" aria-label="鸿门宴图像对照分界线"></label>
+        <p class="lab-result" role="status"></p>
+        <p class="lab-method"><strong>处理过程</strong> 浏览器用 Canvas 读取照片的像素，按 RGB 加权计算灰度，再把灰度第 9 到第 91 百分位拉伸到 0–255。照片与增强图逐像素对齐。增强可能同时放大石面磨损和噪声。</p>
+      </details>
       <details class="film" data-video="./media/hongmen-story.mp4?v=gallery-3">
         <summary>看短片 · 一场宴席，如何刻在石上</summary><p class="film-note">短片含中文字幕。三维画面依据拓片演绎。片中对画面左侧人物采用一种解读，可对照上方展签。</p><video controls playsinline preload="none" poster="./media/feast.webp" aria-label="鸿门宴讲解短片"></video>
         <div class="source-row"><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Hongmen_Banquet.jpg">摄影 Windmemories · 裁切与调色</a><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a><a href="http://www.nyhhg.com/gongkaicangpin/983.html">拓片 南阳市汉画馆</a><a href="https://zh.wikisource.org/wiki/史記/卷007">史料《史记·项羽本纪》</a></div>
         <div class="film-chapters" role="group" aria-label="鸿门宴短片章节"><button type="button" data-time="25">剑舞浮雕</button><button type="button" data-time="83">项伯介入</button><button type="button" data-time="93">史书与石刻</button></div>
+        <details class="film-tech"><summary>三维与声音是怎样做出来的</summary>
+          <p><strong>从拓片到网格</strong> 用拓片的明暗和轮廓估算相对高度，构造三角网格，再加虚拟相机与侧光。高度来自图像估算，原石深度需要实测。</p>
+          <p><strong>对照短片</strong> 跳到「剑舞浮雕」可看虚拟侧光怎样扫过剑与衣袖。剑舞加快时配乐增加鼓点，项伯介入时留出停顿。配乐为当代创作。</p>
+        </details>
         <details><summary>读短片讲解</summary><p>一块汉画像石，刻下了鸿门宴上最紧张的一刻。</p>
 <p>南阳市汉画馆的这件藏品，一共刻了六个人。我们从右往左看。</p>
 <p>最右边是项羽。他手按着剑，跪坐在席上。</p>
@@ -145,10 +163,28 @@
           <p class="source-row"><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427">牛天伟 · 河南博物院专题与拓片</a><a href="https://hnny.wenming.cn/whjs/202605/t20260519_9246380.html">南阳文明网 · 镇馆之宝</a></p>
         </div>
       </div>
+      <details class="media-lab" id="aq-lab" data-source="./media/aq.webp">
+        <summary>图像实验 · 刻线增强前后</summary>
+        <p>拖动分界线，比较左侧铭文的细线与石面纹理。</p>
+        <div class="lab-preview">
+          <img alt="许阿瞿画像石原石摄影" decoding="async">
+          <img class="lab-enhanced" alt="" aria-hidden="true" decoding="async">
+          <span class="lab-divider" hidden aria-hidden="true"></span>
+          <span class="lab-label lab-original-label" hidden>原石照片</span>
+          <span class="lab-label lab-enhanced-label" hidden>增强结果</span>
+        </div>
+        <label class="lab-slider" hidden>移动对照分界线<input type="range" min="0" max="100" value="50" aria-label="许阿瞿画像石图像对照分界线"></label>
+        <p class="lab-result" role="status"></p>
+        <p class="lab-method"><strong>处理过程</strong> 浏览器用 Canvas 读取照片的像素，按 RGB 加权计算灰度，再把灰度第 9 到第 91 百分位拉伸到 0–255。照片与增强图逐像素对齐。增强可能同时放大石面磨损和噪声。</p>
+      </details>
       <details class="film" data-video="./media/aq-story.mp4?v=gallery-3">
         <summary>看短片 · 许阿瞿的名字</summary><p class="film-note">短片含中文字幕。三维画面依据拓片演绎。</p><video controls playsinline preload="none" poster="./media/aq.webp" aria-label="许阿瞿画像石讲解短片"></video>
         <div class="source-row"><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Xu_Azhai_Enjoying_Dancing_and_Music.jpg">摄影 Windmemories · 裁切与调色</a><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427">拓片与释读 河南博物院 · 牛天伟</a></div>
         <div class="film-chapters" role="group" aria-label="许阿瞿短片章节"><button type="button" data-time="19">鸠车对读</button><button type="button" data-time="35">百戏浮雕</button><button type="button" data-time="69">刻石与出土</button></div>
+        <details class="film-tech"><summary>三维与声音是怎样做出来的</summary>
+          <p><strong>从拓片到网格</strong> 用拓片的明暗和轮廓估算相对高度，构造三角网格，再加虚拟相机与侧光。高度来自图像估算，原石深度需要实测。</p>
+          <p><strong>对照短片</strong> 跳到「百戏浮雕」可对照画中盘鼓、瑟和排箫，听配乐怎样依次引入打击、拨弦和吹奏音色。配乐为当代创作。</p>
+        </details>
         <details><summary>读短片讲解</summary><p>这块汉画像石上有个孩子。刻工还把他的名字刻在画里。</p>
 <p>左边榻上的孩子叫许阿瞿。他身后有人打扇，面前的案上摆着杯子。</p>
 <p>往右看，三个孩子在玩耍。一个逗鸟，一个牵鸠车，另一个举鞭赶着车。鸠车是鸟形的玩具，两边有轮子，可以牵着走。</p>
@@ -165,8 +201,9 @@
       <div class="examples"><button>项伯在哪儿？</button><button>什么是拓片？</button><button>什么是鸠车？</button><button type="button">两件藏品有什么区别？</button><button>许阿瞿几岁？</button></div>
       <div id="answer" role="status" aria-live="polite"></div>
     </section>
-    <details class="methods"><summary>数字展览是怎样做成的</summary>
+    <details class="methods" id="media-methods"><summary>数字展览是怎样做成的</summary>
       <ol>
+        <li><a href="#feast-lab">操作鸿门宴图像对照</a> · <a href="#aq-lab">操作许阿瞿图像对照</a></li>
         <li><strong>采集与溯源</strong> 从实拍、拓片、图录和史料提取人物姿态、器物与铭文，给每条记录标出处。</li>
         <li><strong>图像处理与三维</strong> 根据拓片的图像明暗与轮廓构造估算高度，生成三角网格。虚拟相机和侧光在网格上移动，让轮廓的起伏可见。网格用于图像演绎，原石的精确深度需要实测。</li>
         <li><strong>语义与证据</strong> 图外导览把人物、童戏、百戏和铭文连到局部坐标。影片把宴席事件、石刻年代、考古发现与今日读图按各自时间展开。</li>
