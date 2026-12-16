@@ -311,7 +311,8 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
 }
 
 const brightnessPalette = [
-  [24, 30, 73], [41, 99, 149], [44, 157, 148], [230, 178, 73], [255, 244, 183]
+  [34, 45, 147], [39, 110, 204], [67, 189, 192], [119, 192, 84],
+  [246, 216, 74], [236, 124, 47], [173, 44, 57]
 ];
 const brightnessColors = Array.from({ length: 256 }, (_, value) => {
   const position = value / 255 * (brightnessPalette.length - 1);
@@ -437,7 +438,7 @@ function sampleLuminance(rgba, width, height, columns, rows) {
 
 function drawLuminanceSurface(canvas, source, target, columns, rows, strength) {
   const context = canvas.getContext('2d');
-  const project = (x, y, light) => [88 + x * 252 - y * 61, 190 - x * 18 - y * 52 - light / 255 * 104];
+  const project = (x, y, light) => [106 + x * 222 - y * 78, 209 + x * 15 - y * 67 - light / 255 * 114];
   const lightAt = (column, row) => {
     const index = row * columns + column;
     return source[index] + (target[index] - source[index]) * strength;
@@ -445,6 +446,14 @@ function drawLuminanceSurface(canvas, source, target, columns, rows, strength) {
   const point = (column, row, light) => project(column / (columns - 1), row / (rows - 1), light);
 
   context.clearRect(0, 0, canvas.width, canvas.height);
+  context.beginPath();
+  context.moveTo(...project(0, 0, 0));
+  context.lineTo(...project(1, 0, 0));
+  context.lineTo(...project(1, 1, 0));
+  context.lineTo(...project(0, 1, 0));
+  context.closePath();
+  context.fillStyle = '#edf1f6';
+  context.fill();
   context.fillStyle = '#3d3932';
   context.strokeStyle = '#9e9486';
   context.font = '12px "Microsoft YaHei", sans-serif';
@@ -489,52 +498,31 @@ function drawLuminanceSurface(canvas, source, target, columns, rows, strength) {
   context.fillStyle = '#3d3932';
   context.lineWidth = 1;
   context.textAlign = 'center';
-  context.fillText('照片横向', 210, 202);
-  context.fillText('照片纵向', 48, 182);
-  context.fillText('亮度', 29, 19);
+  context.fillText('照片横向', 222, 236);
+  context.fillText('照片纵向', 45, 184);
+  context.fillText('亮度', 30, 16);
 }
 
 for (const lab of document.querySelectorAll('.media-lab')) {
-  const preview = lab.querySelector('.lab-preview');
-  const original = preview.querySelector('img');
-  const canvas = preview.querySelector('canvas');
-  const divider = lab.querySelector('[data-lab-divider]');
+  const original = lab.querySelector('.lab-original');
+  const canvas = lab.querySelector('.lab-enhanced');
   const strength = lab.querySelector('[data-lab-strength]');
-  const map = lab.querySelector('[data-lab-map]');
-  const output = lab.querySelector('output');
-  const legend = lab.querySelector('.lab-legend');
-  const label = lab.querySelector('.lab-enhanced-label');
+  const output = lab.querySelector('.lab-controls output');
   const status = lab.querySelector('.lab-result');
-  const [sourceSurface, resultSurface] = lab.querySelectorAll('.lab-surfaces canvas');
+  const [sourceSurface, resultSurface] = lab.querySelectorAll('.lab-plot');
   const surfaceStrength = lab.querySelector('[data-surface-strength]');
   const columns = 68;
   const rows = 44;
   let pixels;
   let animation;
 
-  divider.addEventListener('input', () => {
-    preview.style.setProperty('--divider', divider.value + '%');
-    divider.setAttribute('aria-valuetext', '原石照片占 ' + divider.value + '%');
-  });
-
   function renderLab() {
     const { context, frame, input, target } = pixels;
     const amount = Number(strength.value) / 100;
-    const colorMap = map.checked;
     for (let i = 0; i < input.length; i += 4) {
-      const red = input[i] + (target[i] - input[i]) * amount;
-      const green = input[i + 1] + (target[i + 1] - input[i + 1]) * amount;
-      const blue = input[i + 2] + (target[i + 2] - input[i + 2]) * amount;
-      if (colorMap) {
-        const color = brightnessColors[Math.round(.2126 * red + .7152 * green + .0722 * blue)];
-        frame.data[i] = color[0];
-        frame.data[i + 1] = color[1];
-        frame.data[i + 2] = color[2];
-      } else {
-        frame.data[i] = red;
-        frame.data[i + 1] = green;
-        frame.data[i + 2] = blue;
-      }
+      frame.data[i] = input[i] + (target[i] - input[i]) * amount;
+      frame.data[i + 1] = input[i + 1] + (target[i + 1] - input[i + 1]) * amount;
+      frame.data[i + 2] = input[i + 2] + (target[i + 2] - input[i + 2]) * amount;
     }
     context.putImageData(frame, 0, 0);
     if (amount === 0) {
@@ -549,14 +537,11 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   function updateLab() {
     output.value = strength.value + '%';
     surfaceStrength.value = output.value;
-    legend.hidden = !map.checked;
-    label.textContent = map.checked ? '伪彩亮度图' : '彩色增强';
     cancelAnimationFrame(animation);
     animation = requestAnimationFrame(renderLab);
   }
 
   strength.addEventListener('input', updateLab);
-  map.addEventListener('change', updateLab);
 
   lab.addEventListener('toggle', async () => {
     if (!lab.open || original.hasAttribute('src')) return;
@@ -573,8 +558,9 @@ for (const lab of document.querySelectorAll('.media-lab')) {
       pixels.sourceGrid = sampleLuminance(pixels.input, canvas.width, canvas.height, columns, rows);
       pixels.targetGrid = sampleLuminance(pixels.target, canvas.width, canvas.height, columns, rows);
       drawLuminanceSurface(sourceSurface, pixels.sourceGrid, pixels.targetGrid, columns, rows, 0);
-      for (const control of lab.querySelectorAll('[hidden]')) control.hidden = false;
-      updateLab();
+      renderLab();
+      lab.querySelector('.lab-controls').hidden = false;
+      lab.querySelector('.lab-surfaces').hidden = false;
       status.textContent = `处理尺寸 ${canvas.width} × ${canvas.height}。亮度第 4 与第 96 百分位为 ${pixels.low}、${pixels.high}。`;
     } catch {
       original.removeAttribute('src');
