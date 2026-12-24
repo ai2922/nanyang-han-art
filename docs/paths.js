@@ -70,7 +70,7 @@ root.innerHTML = `<div class="path-sheet">
   <div class="path-links"><a class="path-more"></a><button type="button" class="path-play"></button></div>
   <div class="path-turn"><button type="button" class="path-prev">← 上一处</button><button type="button" class="path-next"></button></div>
  </div>
- <details class="path-record"><summary>图像出处与标注数据</summary><section></section></details>
+ <div class="path-evidence"><details class="path-record"><summary>图像出处与标注数据</summary><section></section></details><a class="path-twin" href="#compare-swords">两幅画里的剑 ↗</a></div>
  </div>`;
 document.body.append(root);
 const $=s=>root.querySelector(s);
@@ -96,7 +96,7 @@ function draw(){
   dual.classList.toggle('is-vertical', r.id==='age');
   $('.show-whole').textContent=wide?'回到局部':(r.files?'看完整铭文':'看全幅位置');
   $('.show-whole').setAttribute('aria-pressed',String(wide));
-  const [x,y,a,b]=r.boxes[0];
+  const [,,a,b]=r.boxes[0];
   dual.style.setProperty('--ratio', a/b);
   dual.replaceChildren();
   const imgs=(r.files||w.files);
@@ -147,12 +147,13 @@ function display(i){
   $('.path-read').textContent=r.read;
   $('.path-source').href=r.source[1];
   $('.path-source').textContent=r.source[0]+' ↗';
-  $('.path-play').textContent='▷ '+r.cue+'　0:'+String(r.time).padStart(2,'0');
+  $('.path-play').textContent='▷ '+r.cue+'　0:'+String(Math.floor(r.time)).padStart(2,'0');
   $('.path-more').textContent=r.more+' ↗';
   $('.path-more').href='#'+r.link;
   $('.path-prev').disabled=i===0;
   $('.path-next').textContent=i===records.length-1?'回到展览 ↑':'下一处 · '+records[i+1].short+' →';
   $('.path-record').open=false;
+  $('.path-twin').hidden=!['sword','guard','dance'].includes(r.id);
   const note=$('.path-record section');
   note.innerHTML='<p>原石照片取自 '+w.by[0]+'，拓片取自'+w.by[1]+'。两张图分别人工选区，仅作内容对照。框线表示选区范围，不能用于测量器物尺寸。</p>';
   if(i===1) note.innerHTML+='<p>人物位置采用<a href="'+research+'" target="_blank" rel="noopener noreferrer">徐潮海、季伟的释读</a>。短片和皮影戏中的动作、色彩为创作演绎。</p>';
@@ -168,6 +169,7 @@ function display(i){
   note.append(code);
   draw();
   if(!root.open){
+    document.dispatchEvent(new CustomEvent('exhibitplay',{detail:root}));
     previous=document.activeElement;
     document.querySelectorAll('video').forEach(video=>video.pause());
     document.querySelectorAll('.shadow-play[open]').forEach(s=>{if(s.querySelector('[data-play]')?.textContent==='暂停')s.querySelector('[data-play]').click()});
@@ -241,10 +243,19 @@ function playAct(stage,index){
   const ready=()=>{
     const b=stage.querySelector('[data-act="'+index+'"]');
     if(!stage.open || count++>140)return;
-    if(stage.querySelector('input[type=range]')?.oninput && b) b.click();
+    if(stage.querySelector('input[type=range]')?.oninput && b) {
+      b.click();
+      const play=stage.querySelector('[data-play]');
+      if(play?.getAttribute('aria-pressed')==='false'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click();
+    }
     else setTimeout(ready,60);
   };ready();
 }
+$('.path-twin').onclick=e=>{
+  e.preventDefault();
+  const duet=goto('compare-swords');
+  duet.querySelector('[data-duet="ink"]').click();
+};
 $('.path-more').onclick=e=>{
   e.preventDefault();
   const r=records[pos], target=goto(r.link);
@@ -272,6 +283,132 @@ for (const film of document.querySelectorAll('details.film')){
   match();video.addEventListener('timeupdate',match);
   film.querySelector('.film-chapters').after(link);
 }
+// One exhibition question, two labelled regions, one shared clock.
+// The clock connects artistic interpretations only, never the historical dates.
+function setupDuet() {
+  const pair=document.getElementById('compare-swords');
+  const tabs=[...pair.querySelectorAll('[data-duet]')];
+  const panels=[...pair.querySelectorAll('.duet-view')];
+  const art=panels.map(p=>p.querySelector('canvas'));
+  const scrub=pair.querySelector('.duet-scrub');
+  const [toggle,range,stamp]=scrub.children;
+  const note=pair.querySelector('.duet-origin');
+  const clues=['sword','dance'].map(id=>records.find(r=>r.id===id));
+  let mode='ink', painter=null, load=null, time=0, playing=false, raf=0, last=0, initialized=false;
+  const image=async src=>{
+    const img=new Image();
+    img.src='./media/'+src;
+    await img.decode();
+    return img;
+  };
+  const loadScenes=()=>Promise.all([import('./scenes.js?v=curtain-1'),image('puppets-feast.webp'),image('puppets-aq.webp')])
+    .then(([module,feast,aq])=>{
+      const ctx=art.map(el=>el.getContext('2d'));
+      return t=>{
+        // Crop the stage to the gesture. The performers remain in the original coordinate system.
+        const moments=[
+          {key:'feast',sheet:feast,act:t<3?1:2,t:t<3?t+7:t-3,time:t+15,x:197,y:119,w:536},
+          {key:'aq',sheet:aq,act:1,t,time:t+10,x:27,y:89,w:596}
+        ];
+        moments.forEach((m,n)=>{
+          const c=ctx[n],zoom=960/m.w;
+          c.setTransform(zoom,0,0,zoom,-zoom*m.x,-zoom*m.y);
+          module.drawScene(c,{...m,rubbing:null,progress:m.t/10,target:null,reduced:false});
+        });
+      };
+    });
+  function paint() {
+    if(!painter)return;
+    painter(time);
+    stamp.textContent=time.toFixed(1)+' / 6 秒';
+    range.value=time;
+    range.setAttribute('aria-valuetext','第 '+time.toFixed(1)+' 秒');
+  }
+  function stop(){
+    cancelAnimationFrame(raf);
+    playing=false;
+    toggle.textContent=time>=6?'再看一次':time===0?'同步播放':'继续播放';
+  }
+  function frame(now){
+    if(!playing)return;
+    if(!last)last=now;
+    if(now-last>=32){
+      time=Math.min(6,time+Math.min(120,now-last)/1000);
+      last=now;
+      paint();
+    }
+    if(time<6)raf=requestAnimationFrame(frame);else stop();
+  }
+  function play(){
+    if(playing||!painter||!pair.open||mode!=='act'||document.hidden)return;
+    document.dispatchEvent(new CustomEvent('exhibitplay',{detail:pair}));
+    if(time>=6)time=0;
+    playing=true;toggle.textContent='暂停';
+    last=0;raf=requestAnimationFrame(frame);
+  }
+  async function show(which,requested=false){
+    stop();mode=which;
+    const action=mode==='act', n=mode==='ink'?1:0;
+    tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.duet===mode)));
+    if(action){
+      note.textContent='正在准备两场皮影…';
+      try{
+        load ||= loadScenes();
+        painter=await load;
+      }catch{
+        load=null;
+        if(mode===which){
+          show('ink');
+          note.textContent='影偶暂时未载入，正在显示拓片。点“皮影演绎”可重试。';
+        }
+        return;
+      }
+      if(mode!==which)return;
+    }
+    scrub.hidden=!action;
+    pair.classList.toggle('duet-playing',action);
+    panels.forEach((panel,i)=>{
+      const [img,mark,c]=panel.children;
+      c.hidden=!action;img.hidden=mark.hidden=action;
+      if(action)return;
+      const r=clues[i];
+      const [left,top,w,h]=r.boxes[n];
+      const [cx,cy,ww,hh,angle]=hints[r.id][n];
+      // Fit the two native crops into a 2:1 aperture, keeping each indicator on its source.
+      const width=Math.max(w,h*2), height=width/2;
+      const x=Math.max(0,left-(width-w)/2),y=Math.max(0,top-(height-h)/2);
+      const path=works[r.work].files[n];
+      img.onload=()=>{
+        if(mode!==which)return;
+        img.style.cssText='width:'+img.naturalWidth*100/width+'%;height:auto;left:'+(-x*100/width)+'%;top:'+(-y*100/height)+'%';
+        mark.style.cssText='left:'+((cx*w+100*(left-x))/width)+'%;top:'+((cy*h+100*(top-y))/height)+'%;width:'+ww*w/width+'%;height:'+hh*h/height+'%;transform:translate(-50%,-50%) rotate('+angle+'deg)';
+      };
+      img.src='./media/'+path;
+      img.alt=works[r.work].name+(n?'拓片':'原石照片')+(i?'，艺人双手上方的剑和丸':'，舞者手中斜举的剑');
+      if(img.complete&&img.naturalWidth)img.onload();
+    });
+    note.textContent=action?'拖动进度条，同时看项庄手中和艺人上方的剑。颜色、动作和节奏均为当代演绎。':
+      n?'拓片出自南阳市汉画馆、河南博物院。金圈为导览标记。':'原石摄影与图像资料来自 Windmemories（CC BY-SA 4.0）及河南博物院。两图未按实物比例缩放。';
+    if(action){
+      paint();
+      if(requested&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+    }
+  }
+  toggle.onclick=()=>playing?stop():play();
+  range.oninput=()=>{time=Number(range.value);stop();paint()};
+  for(const btn of tabs)btn.onclick=()=>show(btn.dataset.duet,true);
+  pair.addEventListener('toggle',()=>{
+    if(pair.open&&!initialized){initialized=true;show('ink')}
+    if(!pair.open)stop();
+  });
+  if(pair.open){initialized=true;show('ink')}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  document.addEventListener('exhibitplay',e=>{if(e.detail!==pair)stop()});
+  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)stop()}).observe(pair.querySelector('.duet-plates'));
+  pair.addEventListener('click',e=>{if(e.target.closest('a'))stop()});
+}
+setupDuet();
+
 window.addEventListener('hashchange',navigate);
 navigate();
 })();

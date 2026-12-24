@@ -1212,13 +1212,13 @@ main [id], .exhibits .exhibit:target, .exhibit .film, .gallery-task{scroll-margi
 .cover-caption p{font-size:clamp(14px,1.14vw,17px)}
 .piece:hover img{transform:scale(1.035)}
 .piece:hover h2{color:var(--red)}
-.view-links{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--edge)}
+.view-links{margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--edge)}
 .view-links a{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#713f2b;min-height:48px;gap:9px;font-size:15px}
 .view-links a+a{border-left:1px solid var(--edge)}
 .view-links a:hover,.view-links a:focus-visible{background:#e9deca}
-.view-links a:nth-child(2)::before,.view-links a:nth-child(3)::before{content:"";display:block;width:16px;height:16px;background-color:currentColor}
-.view-links a:nth-child(2)::before{clip-path:polygon(0 6%,100% 6%,100% 94%,86% 94%,70% 47%,87% 19%,13% 19%,30% 47%,14% 94%,0 94%)}
-.view-links a:nth-child(3)::before{clip-path:polygon(19% 8%,96% 50%,19% 92%)}
+.view-links a[href$="-shadow"]::before,.view-links a[href$="-film"]::before{content:"";display:block;width:16px;height:16px;background-color:currentColor}
+.view-links a[href$="-shadow"]::before{clip-path:polygon(0 6%,100% 6%,100% 94%,86% 94%,70% 47%,87% 19%,13% 19%,30% 47%,14% 94%,0 94%)}
+.view-links a[href$="-film"]::before{clip-path:polygon(19% 8%,96% 50%,19% 92%)}
 .museum-profile{border-top:0;padding-top:0}
 .exhibit-heading{margin-bottom:16px}
 .exhibit-shortcuts{margin:0 0 18px}
@@ -1371,18 +1371,6 @@ body.watching{overflow:hidden}
 @media(orientation:landscape) and (max-height:620px){
   .masthead{flex-wrap:nowrap;padding-block:3px}
   .masthead nav{width:auto;gap:16px}
-  .playhouse.expanded{display:grid;grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:auto auto auto 1fr;align-items:center;gap:5px 12px;padding:6px 12px}
-  .playhouse.expanded>*{width:100%;min-width:0}
-  .expanded .shadow-stage{grid-area:1 / 1 / 4}
-  .expanded .shadow-canvas{max-height:calc(100dvh - 75px);width:auto;max-width:100%;margin:auto}
-  .expanded .shadow-caption{grid-area:4 / 1;align-self:start;margin:0;font-size:15px}
-  .expanded .stage-info{grid-area:1 / 2}
-  .expanded .stage-info output{display:none}
-  .expanded .stage-bar{grid-area:2 / 2;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .expanded input{grid-area:3 / 2}
-  .expanded .act-tabs{grid-area:4 / 2;display:grid;grid-template-columns:1fr 1fr;align-self:start;margin:0}
-  .expanded button{width:100%;padding:4px 0;font-size:14px}
-  .expanded .stage-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.piece:hover img{transform:none}}
 .cover-scene{mask-image:linear-gradient(90deg,transparent,#000 12%)}
@@ -1434,3 +1422,38 @@ body.watching{overflow:hidden}
   .cover-scene em{max-width:169px}
 }
 
+/* Keep play and expand beside the puppets even before entering the large stage. */
+@media (orientation:landscape) and (max-height:620px) {
+  .exhibit>.shadow-play {scroll-margin-top:var(--topbar)}
+  .exhibit>.shadow-play>summary {padding-block:5px;min-height:44px}
+  .shadow-play .playhouse:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(176px,23vw,210px);
+    grid-template-areas:"hint info" "stage controls" "stage seek" "caption acts";
+    gap:5px 12px;
+    align-content:safe center;
+    align-items:center;
+    padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));
+  }
+  .shadow-play .playhouse.expanded:not([hidden]) {
+    grid-template-areas:"stage info" "stage controls" "stage seek" "caption acts" "hint acts";
+    overscroll-behavior:contain;
+  }
+  .shadow-play .playhouse>* {width:100%;max-width:none;min-width:0;margin:0;padding-inline:0}
+  .shadow-play .playhouse .shadow-stage {grid-area:stage;background:none}
+  .shadow-play .playhouse .shadow-canvas {
+    width:auto;max-width:100%;margin:auto;
+    max-height:calc(100dvh - 185px);
+  }
+  .shadow-play .playhouse.expanded .shadow-canvas {max-height:calc(100dvh - 108px)}
+  .shadow-play .playhouse .stage-info {grid-area:info;justify-content:space-between;gap:4px}
+  .shadow-play .playhouse .stage-info strong {font-size:13px}
+  .shadow-play .playhouse .stage-info output {font-size:12px}
+  .shadow-play .playhouse .stage-bar {grid-area:controls;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .shadow-play .playhouse .act-tabs {grid-area:acts}
+  .shadow-play .playhouse.expanded .act-tabs {display:grid;grid-template-columns:1fr 1fr}
+  .shadow-play .playhouse button {width:100%;padding:4px 0;font-size:14px}
+  .shadow-play .playhouse input {grid-area:seek}
+  .shadow-play .playhouse .shadow-caption {grid-area:caption;align-self:start;min-height:0;font-size:15px;line-height:1.4}
+  .shadow-play .playhouse .stage-hint {grid-area:hint;font-size:13px;line-height:1.6}
+}

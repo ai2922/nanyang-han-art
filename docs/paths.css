@@ -141,3 +141,90 @@ main#home{scroll-margin-top:var(--topbar,78px)}
 @media(prefers-reduced-motion:reduce){.traces *,.start-path,.start-path span{transition:none!important}}
 #guide-info{scroll-margin-top:calc(var(--topbar) + 14px)}
 .path-close:focus-visible{outline-color:#f5d6a9}
+
+/* A comparative reading of the same motif across both works */
+.sword-pair{--tap:#793726;margin:0 0 17px}
+.sword-pair summary{display:flex;align-items:center;gap:clamp(16px,2vw,30px);overflow:hidden;position:relative;isolation:isolate;cursor:pointer;background:#2c241f;color:#fef1da;list-style:none;min-height:104px;padding:20px 30px}
+.sword-pair summary::-webkit-details-marker{display:none}
+.sword-pair summary::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(96deg,#211e19 5%,#2f211b 52%,#6d4024c2),url('./media/feast-rubbing.webp') 70% 46%/cover}
+.sword-pair .duet-kicker{font-size:14px;letter-spacing:.18em;color:#f1c787;border-right:1px solid #d6aa7260;line-height:1.35;padding-right:clamp(16px,2vw,30px)}
+.sword-pair summary strong{font:600 clamp(19px,2vw,28px)/1.45 var(--serif);letter-spacing:.035em}
+.duet-art{position:absolute;right:11%;bottom:-13px;aspect-ratio:1;height:108px;z-index:-1;background:url('./media/puppets-aq.webp') 61.57% 16.95%/854.76% auto no-repeat;filter:sepia(.5) brightness(1.85);mix-blend-mode:screen;opacity:.85}
+.duet-toggle{margin-left:auto;align-self:center}
+.duet-toggle::before{content:"＋";font:400 26px/1 var(--sans);color:#fbe2bc}
+[open] .duet-toggle::before{content:"－"}
+.sword-pair summary:hover .duet-toggle{transform:scale(1.12)}
+.duet-content{padding:18px 0 15px;border-bottom:1px solid #cdbda5}
+.duet-header,.duet-plates figcaption,.duet-scrub:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:14px}
+.duet-header p{margin:0;font-size:17px}
+.duet-header [role=group]{display:flex}
+.duet-content button{padding:6px 18px;background:none;border:1px solid #b7997b;color:var(--tap);font-weight:600;min-height:44px}
+.duet-content button+button{margin-left:-1px}
+.duet-content button[aria-pressed=true],.duet-content button:hover,.duet-content [data-duet-play]{background:var(--tap);color:#fff2dc;border-color:var(--tap)}
+.duet-plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2vw,32px);margin:14px 0}
+.duet-plates figure{margin:0}
+.duet-plates figcaption{padding:9px 0}
+.duet-plates h3{font:600 clamp(20px,1.65vw,23px)/1.5 var(--serif)}
+.duet-plates figcaption span{font:500 15px var(--serif);color:#813a25}
+.duet-view{position:relative;aspect-ratio:2;overflow:hidden;background:#322921;isolation:isolate}
+.duet-view img{display:block;position:absolute;max-width:none}
+.duet-view canvas{display:block;width:100%;height:auto}
+.duet-view i{position:absolute;border:2px solid #ffdd96;border-radius:50%;box-shadow:0 0 0 1px #522b17,inset 0 0 0 1px #522b179e}
+.duet-view [hidden]{display:none}
+.duet-plates p{font-size:16px;line-height:1.75;margin:12px 0 4px}
+.duet-plates a{font-size:14px;color:var(--tap);padding:7px 0;display:inline-block}
+.sword-pair .duet-origin{font-size:13px;line-height:1.6;margin:9px 0 0;color:#6b5843}
+.duet-scrub input{flex:1;min-width:64px;accent-color:var(--tap);height:42px;cursor:pointer}
+.duet-scrub output{font-variant-numeric:tabular-nums;font-size:14px}
+.duet-scrub [data-duet-play]{min-width:106px}
+.duet-playing .duet-plates{margin-bottom:4px}
+.duet-playing .duet-plates p{display:none}
+.film .screening .revisit{color:#ffe2ae;font-size:15px;min-height:44px;margin:0;padding:9px 16px;display:inline-flex;align-items:center}
+.traces .path-twin{color:#813b26;font-size:14px}
+.path-sheet .path-evidence{display:flex;align-items:baseline;justify-content:space-between;column-gap:10px}
+.path-evidence .path-record{flex:1;min-width:0}
+.path-evidence .path-twin{flex:none}
+@media(max-width:940px){.duet-art{display:none}.duet-header p{font-size:15px}.duet-content button{padding-inline:12px}.sword-pair summary{padding:16px 22px;min-height:85px}}
+@media(max-width:700px){
+ .sword-pair summary{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:15px 16px}
+ .sword-pair .duet-kicker{border:0;font-size:12px}
+ .duet-toggle{grid-area:1/2/3/3}
+ .sword-pair summary strong{font-size:clamp(16px,4.1vw,20px);letter-spacing:0}
+ .duet-header{flex-direction:column;align-items:stretch;gap:8px}
+ .duet-header button{flex:1;padding:6px 4px;font-size:14px}
+ .duet-plates{grid-template-columns:1fr;gap:8px;margin:6px 0}
+ .duet-plates figcaption{padding-block:6px}
+ .duet-plates h3{font-size:18px}
+ .duet-plates p{font-size:14px;line-height:1.65;margin:8px 0 0}
+ .duet-plates a{font-size:13px;padding:6px 0}
+ .duet-content{padding:9px 0}
+ .duet-scrub:not([hidden]){gap:10px}
+ .duet-scrub [data-duet-play]{min-width:79px;font-size:14px;padding:5px}
+ .duet-scrub output{font-size:12px}
+ .duet-playing .duet-plates a{display:none}
+ .duet-view i{border-width:1.5px}
+ .path-sheet .path-evidence{flex-wrap:wrap}
+ .path-evidence .path-record,.traces .path-twin{font-size:12px}
+ .path-evidence .path-record[open]{flex-basis:100%}
+ .path-evidence .path-twin{padding-bottom:18px}
+}
+@media(orientation:landscape) and (max-height:520px){.sword-pair summary{min-height:54px;padding-block:9px}.duet-plates{grid-template-columns:1fr 1fr}.duet-header p{display:none}.duet-plates h3{font-size:15px}.duet-plates figcaption{padding-block:3px}.duet-plates{margin-top:5px}.duet-playing .duet-plates a{display:none}}
+
+.exhibition-cover .view-links a{white-space:nowrap;gap:6px}
+@media (max-width:930px){.exhibition-cover .view-links a{font-size:14px;gap:4px}.exhibition-cover .view-links a::before{width:13px;height:13px}}
+@media (max-width:370px){.exhibition-cover .view-links a::before{display:none}}
+@media (min-width:1000px) and (max-height:800px){
+ .exhibition-cover .cover-heading{min-height:300px;padding-block:26px}
+ .exhibition-cover .cover-heading h1{font-size:clamp(72px,6vw,84px)}
+ .exhibition-cover .cover-scene i{max-width:258px}
+ .exhibition-cover .cover-scene b{max-width:212px}
+ .exhibition-cover .cover-scene em{max-width:152px}
+ .exhibition-cover .cover-collection{margin-top:20px}
+ .exhibition-cover .cover-image{aspect-ratio:3.35}
+ .exhibition-cover .cover-caption{padding-block:12px}
+ .exhibition-cover{padding-bottom:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .duet-view img,.path-frame img{animation:stone-in .24s ease-out}
+ @keyframes stone-in{from{opacity:.7}to{opacity:1}}
+}

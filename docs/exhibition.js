@@ -1,4 +1,5 @@
-import { reply } from './guide.js?v=stone-12';
+import { setupProbe } from './probe.js?v=14';
+import { reply } from './guide.js?v=stone-14';
 
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
@@ -530,6 +531,7 @@ function sampleLuminance(rgba, width, height, columns, rows) {
 
 function drawLuminanceSurface(canvas, source, target, columns, rows, strength) {
   const context = canvas.getContext('2d');
+  context.setTransform(canvas.width/360,0,0,canvas.height/246,0,0);
   const project = (x, y, light) => [106 + x * 222 - y * 78, 209 + x * 15 - y * 67 - light / 255 * 114];
   const lightAt = (column, row) => {
     const index = row * columns + column;
@@ -604,7 +606,7 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   const status = lab.querySelector('.lab-result');
   const meter=document.createElement('p');
   meter.className='tone-meter';
-  lab.querySelector('.lab-surfaces').after(meter);
+  lab.querySelector('.lab-method').before(meter);
   function spread(grid){
     let sum=0,square=0;
     for (const value of grid) {sum+=value;square+=value*value}
@@ -617,6 +619,7 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   let pixels;
   let animation;
 
+  let syncProbe;
   function renderLab() {
     const { context, frame, input, target } = pixels;
     const amount = Number(strength.value) / 100;
@@ -627,15 +630,16 @@ for (const lab of document.querySelectorAll('.media-lab')) {
     }
     context.putImageData(frame, 0, 0);
     const before=pixels.sourceGrid;
-    const now=before.map((v,i)=>v+amount*(pixels.targetGrid[i]-v));
+    const now=amount===0 ? before : sampleLuminance(frame.data, canvas.width, canvas.height, columns, rows);
     meter.textContent='亮度标准差（68 × 44 网格）　原照 '+spread(before)+'　当前 '+spread(now);
     if (amount === 0) {
       const plotContext = resultSurface.getContext('2d');
       plotContext.clearRect(0, 0, resultSurface.width, resultSurface.height);
-      plotContext.drawImage(sourceSurface, 0, 0);
+      plotContext.drawImage(sourceSurface, 0, 0, 360, 246);
     } else {
-      drawLuminanceSurface(resultSurface, pixels.sourceGrid, pixels.targetGrid, columns, rows, amount);
+      drawLuminanceSurface(resultSurface, before, now, columns, rows, 1);
     }
+    syncProbe?.(before, now);
   }
 
   function updateLab() {
@@ -661,13 +665,34 @@ for (const lab of document.querySelectorAll('.media-lab')) {
       }
       pixels.sourceGrid = sampleLuminance(pixels.input, canvas.width, canvas.height, columns, rows);
       pixels.targetGrid = sampleLuminance(pixels.target, canvas.width, canvas.height, columns, rows);
+      for (const plot of [sourceSurface,resultSurface]) {
+        plot.width=720;
+        plot.height=492;
+        plot.getContext('2d').setTransform(2,0,0,2,0,0);
+      }
       drawLuminanceSurface(sourceSurface, pixels.sourceGrid, pixels.targetGrid, columns, rows, 0);
+      if (!syncProbe) {
+        syncProbe = setupProbe(lab,columns,rows);
+        const surface=lab.querySelector('.lab-surfaces');
+        const bench=document.createElement('div');
+        const panel=document.createElement('div');
+        bench.className='lab-bench';
+        panel.className='lab-panel';
+        surface.before(bench);
+        panel.append(lab.querySelector(':scope > p'),lab.querySelector('.lab-controls'),
+          surface.querySelector('.probe-tools'));
+        bench.append(panel,surface);
+        bench.append(surface.querySelector('.probe-info'),surface.querySelector('.lab-surface-scale'),
+          surface.querySelector('p'),lab.querySelector('.lab-process'));
+      }
       renderLab();
       lab.querySelector('.lab-controls').hidden = false;
       lab.querySelector('.lab-surfaces').hidden = false;
+      status.hidden=true;
       status.textContent = `处理尺寸 ${canvas.width} × ${canvas.height}。亮度第 4 与第 96 百分位为 ${pixels.low}、${pixels.high}。`;
     } catch {
       original.removeAttribute('src');
+      status.hidden=false;
       status.textContent = '处理失败。合上后重新展开可重试。';
     }
   });
@@ -839,8 +864,12 @@ function addBubble(role, label, content, sources = [], traceId) {
     const link = document.createElement('a');
     link.textContent = source.label;
     link.href = source.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    if(source.href.startsWith('#')) {
+      link.addEventListener('click',()=>setGuideOpen(false,false));
+    } else {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
     bubble.append(link);
   }
   if (typeof traceId === 'string' && /^[a-f0-9-]{36}$/i.test(traceId)) {
@@ -849,14 +878,25 @@ function addBubble(role, label, content, sources = [], traceId) {
     bubble.append(trace);
   }
   if (role === 'assistant') {
-    const clue = !sources.length ? null : /鸠车|牵绳/.test(content) ? ['cart','看牵绳和车轮'] : /项伯|项庄/.test(content) ? ['guard','看席间站位'] : /年甫|五岁/.test(content) ? ['age','看铭文出处'] : /许阿瞿/.test(content) ? ['name','看名字的位置'] : null;
+    const lab = sources.find(s=>s.href==='#aq-lab'||s.href==='#feast-lab');
+    const clue =
+      /项庄/.test(content)&&/飞剑跳丸/.test(content) ? ['#compare-swords','两石对读'] :
+      lab ? [lab.href,'看亮度曲面'] :
+      /铭文增强|补写|补字/.test(content) ? ['#aq-inscription','对读铭文'] :
+      !sources.length ? null :
+      /飞剑跳丸/.test(content) ? ['#read-dance','看百戏里的飞剑'] :
+      /鸠车|牵绳/.test(content) ? ['#read-cart','看牵绳和车轮'] :
+      /项伯|项庄/.test(content) ? ['#read-guard','看席间站位'] :
+      /年甫|五岁/.test(content) ? ['#read-age','看铭文出处'] :
+      /许阿瞿/.test(content) ? ['#read-name','看名字的位置'] : null;
     if (clue) {
+      for(const a of bubble.querySelectorAll('a'))if(a.getAttribute('href')===clue[0])a.remove();
       const jump = document.createElement('a');
-      jump.href = '#read-' + clue[0];
+      jump.href = clue[0];
       jump.textContent = clue[1] + ' →';
       jump.className = 'clue-link';
       jump.addEventListener('click', () => setGuideOpen(false, false));
-      bubble.append(jump);
+      text.after(jump);
     }
   }
   answer.append(bubble);
@@ -912,6 +952,7 @@ function findGuideSources(sources) {
   return sources.flatMap(source => {
     if (!source || typeof source.href !== 'string' || typeof source.label !== 'string') return [];
     try {
+      if(['#aq-inscription','#media-methods','#aq-lab','#feast-lab'].includes(source.href))return [source];
       const url = new URL(source.href, location.href);
       return /^https?:$/.test(url.protocol) ? [{ href: url.href, label: source.label }] : [];
     } catch {
@@ -1082,7 +1123,7 @@ for (const stage of document.querySelectorAll('.shadow-play')) {
     const status=stage.querySelector('.stage-load');
     status.textContent='正在准备影偶…';
     try {
-      const {initTheatre}=await import('./theatre.js?v=curtain-1');
+      const {initTheatre}=await import('./theatre.js?v=curtain-14');
       await initTheatre(stage);
     } catch {
       loading=false;

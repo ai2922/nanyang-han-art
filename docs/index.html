@@ -16,13 +16,15 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=stone-12">
+<link rel="stylesheet" href="./exhibition.css?v=stone-14">
 
-<script type="module" src="./exhibition.js?v=stone-12"></script>
+<script type="module" src="./exhibition.js?v=stone-14"></script>
 
-<link rel="stylesheet" href="./paths.css?v=12">
-<script defer src="./paths.js?v=12"></script>
-<link rel="stylesheet" href="./insight.css?v=12"><script defer src="./insight.js?v=12"></script></head>
+<link rel="stylesheet" href="./paths.css?v=14">
+<script defer src="./paths.js?v=14"></script>
+<link rel="stylesheet" href="./insight.css?v=14"><script defer src="./insight.js?v=14"></script>
+<link rel="stylesheet" href="./probe.css?v=14">
+</head>
 
 <body>
 
@@ -60,17 +62,55 @@
             <div class="cover-image"><img src="./media/feast.webp" width="2240" height="896" alt="鸿门宴原石局部" fetchpriority="high"></div>
             <div class="cover-caption"><h2>鸿门宴</h2><p>谁在护着刘邦？</p></div>
           </a>
-          <div class="view-links"><a href="#feast-story">读原石</a><a href="#feast-shadow">看皮影</a><a href="#feast-film">看短片</a></div>
+          <div class="view-links" role="group" aria-label="鸿门宴观看方式"><a href="#feast-story">读原石</a><a href="#feast-lab">看刻线</a><a href="#feast-shadow">看皮影</a><a href="#feast-film">看短片</a></div>
         </section>
         <section class="cover-object cover-aq">
           <a class="piece" href="#read-name">
             <div class="cover-image"><img src="./media/aq-official.jpg" width="626" height="398" alt="许阿瞿画像石局部" decoding="async"></div>
             <div class="cover-caption"><h2>许阿瞿画像石</h2><p>孩子的名字刻在哪儿？</p></div>
           </a>
-          <div class="view-links"><a href="#aq-story">读原石</a><a href="#aq-shadow">看皮影</a><a href="#aq-film">看短片</a></div>
+          <div class="view-links" role="group" aria-label="许阿瞿画像石观看方式"><a href="#aq-story">读原石</a><a href="#aq-inscription">读铭文</a><a href="#aq-shadow">看皮影</a><a href="#aq-film">看短片</a></div>
         </section>
       </nav>
     </section>
+    <details class="sword-pair" id="compare-swords">
+      <summary>
+        <span class="duet-kicker">两石对读</span>
+        <strong>同样是剑，为何一边惊险，一边热闹？</strong>
+        <span class="duet-art" aria-hidden="true"></span>
+        <span class="duet-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="duet-content">
+        <div class="duet-header">
+          <p>先看剑与手的距离，再看旁边的人。</p>
+          <div role="group" aria-label="两件藏品同时切换图像">
+            <button type="button" data-duet="stone" aria-pressed="false">原石</button>
+            <button type="button" data-duet="ink" aria-pressed="true">拓片</button>
+            <button type="button" data-duet="act" aria-pressed="false">皮影演绎</button>
+          </div>
+        </div>
+        <div class="duet-plates">
+          <figure>
+            <figcaption><h3>鸿门宴</h3><span>席间舞剑</span></figcaption>
+            <div class="duet-view"><img alt="画心的舞者握剑，剑锋越过头顶" draggable="false"><i aria-hidden="true"></i><canvas hidden width="960" height="480" role="img" aria-label="皮影演绎项庄舞剑，项伯起身阻隔"></canvas></div>
+            <p>剑握在手中，舞者身旁有人正要起身。对照《史记》，研究者将这一幕读作项庄舞剑、项伯护刘。</p>
+            <a href="#read-guard">看项伯的位置与出处 →</a>
+          </figure>
+          <figure>
+            <figcaption><h3>许阿瞿画像石</h3><span>飞剑跳丸</span></figcaption>
+            <div class="duet-view"><img alt="下层艺人仰头，剑与丸悬在手上方" draggable="false"><i aria-hidden="true"></i><canvas hidden width="960" height="480" role="img" aria-label="皮影演绎艺人抛接两把短剑和四个丸子"></canvas></div>
+            <p>剑离开了手，和圆丸一起悬在艺人上方。旁边有人踏盘起舞，乐师伴奏。这里的剑是百戏的道具。</p>
+            <a href="#read-dance">看下层百戏与出处 →</a>
+          </figure>
+        </div>
+        <div class="duet-scrub" hidden>
+          <button type="button" data-duet-play>同步播放</button>
+          <input type="range" min="0" max="6" value="0" step="0.02" aria-label="两场皮影同步进度">
+          <output>0.0 / 6 秒</output>
+        </div>
+        <p class="duet-origin" role="status"></p>
+      </div>
+    </details>
     <details class="museum-profile" id="museum">
       <summary>关于南阳市汉画馆</summary>
       <div class="museum-profile-content">
@@ -202,7 +242,7 @@
 
         <summary>图像实验 · 剑舞局部的明暗层次</summary>
 
-        <p>同一张原石照片裁出剑舞局部。调高强度，观察剑锋、衣袖和周围石面在照片及亮度曲面上的变化。</p>
+        <p>比较剑锋、衣袖和周围的石纹。</p>
 
         <div class="lab-controls" hidden>
 
@@ -238,13 +278,13 @@
 
           <div class="lab-surface-scale"><span>暗 0</span><span class="lab-legend-colors"></span><span>亮 255</span></div>
 
-          <p>两个底轴对应照片位置。高度越高、颜色越暖，表示该处越亮。两张图共用视角和亮度刻度。</p>
+          <p>两图使用同一刻度。峰越高、颜色越暖，照片中的这一处就越亮。</p>
 
         </section>
 
         <p class="lab-result" role="status"></p>
 
-        <p class="lab-method"><strong>处理过程</strong> 先把局部亮度分成较平缓的明暗和细节，用 S 形曲线拉开中间调，再强化剑锋与衣袖附近的刻线。周围石面压低小幅起伏，亮部逐渐收束。数值反映取样网格的亮度分布，不能用来判断刻痕深度或给美感打分。</p>
+        <details class="lab-process"><summary>图像怎样增强？</summary><p class="lab-method"><strong>处理过程</strong> 先在 9 × 9 像素的邻域内估计平均亮度，分离出细节，用 S 形曲线拉开中间调，再强化剑锋与衣袖附近的刻线。周围石面压低小幅起伏，亮部逐渐收束。数值反映取样网格的亮度分布，不能用来判断刻痕深度或给美感打分。</p></details>
 
       </details>
 
@@ -335,7 +375,7 @@
 
       <details class="media-lab inscription" id="aq-inscription" open>
         <summary>辨读铭文 · 原石与数字增强</summary>
-        <p>从右往左读，先找“建宁”，再看“年甫五岁”。两图取自同一张原石特写，点图可查看原尺寸。</p>
+        <p>从右往左读，先找“建宁”，再看“年甫五岁”。两图取自同一张原石特写。点下方的词句，比较同一处字迹。</p>
         <div class="inscription-pair">
           <figure><figcaption>原石特写</figcaption>
             <a href="./media/aq-inscription-stone.jpg" target="_blank" rel="noopener"><img src="./media/aq-inscription-stone.jpg" width="172" height="600" loading="lazy" alt="河南博物院所刊原石左侧铭文照片"></a>
@@ -542,7 +582,7 @@
 
         <summary>图像实验 · 亮度曲面对照</summary>
 
-        <p>拖动滑块，观察孩子、乐师和石面之间的明暗差异。两张曲面图共用同一把亮度标尺。</p>
+        <p>比较鸠车、衣饰和周围的石纹。</p>
 
         <div class="lab-controls" hidden>
 
@@ -578,13 +618,13 @@
 
           <div class="lab-surface-scale"><span>暗 0</span><span class="lab-legend-colors"></span><span>亮 255</span></div>
 
-          <p>两个底轴对应照片位置。高度越高、颜色越暖，表示该处越亮。两张图共用视角和亮度刻度。</p>
+          <p>两图使用同一刻度。峰越高、颜色越暖，照片中的这一处就越亮。</p>
 
         </section>
 
         <p class="lab-result" role="status"></p>
 
-        <p class="lab-method"><strong>处理过程</strong> 取亮度的第 4 和第 96 百分位估计主要亮度范围，再拉开灰度差异，轻微增强相邻像素间的细节。曲面高度只表示照片亮度，不能用来测量刻痕深浅。</p>
+        <details class="lab-process"><summary>图像怎样增强？</summary><p class="lab-method"><strong>处理过程</strong> 取亮度的第 4 和第 96 百分位估计主要亮度范围，再拉开灰度差异，轻微增强相邻像素间的细节。曲面高度只表示照片亮度，不能用来测量刻痕深浅。</p></details>
 
       </details>
 
@@ -658,7 +698,7 @@
 
         <button type="button">许阿瞿怎么读？</button>
 
-        <button type="button">项伯在哪儿？</button>
+        <button type="button">两幅画里的剑有什么不同？</button>
 
         <button type="button">孩子牵的小车叫什么？</button>
 

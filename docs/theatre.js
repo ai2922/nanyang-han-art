@@ -54,6 +54,7 @@ export async function initTheatre(root) {
   const seek = find('input'), hint = find('.stage-hint'), clock = find('output');
   const tabs = [...root.querySelectorAll('[data-act]')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(orientation: landscape) and (max-height: 620px)');
   const [sheet, rubbing] = await Promise.all([
     image('./media/puppets-'+key+'.webp'), image('./media/'+key+'-rubbing.webp')
   ]);
@@ -67,6 +68,18 @@ export async function initTheatre(root) {
   let dragging = null, keyTimer, expanded = false;
   const running = () => root.open && visible && !document.hidden && playing && target === null;
   const canControl = () => act < acts.length-1;
+  const source = key === 'feast' ? '据《史记》演绎' : '据画像石演绎';
+  function describeStage() {
+    const subject = key === 'feast' ? '项庄' : act === 0 ? '鸠车' : '舞者';
+    if (expanded || compact.matches) {
+      const action = canControl() ? '横拖或按左右键移动'+subject : '影偶取自拓片';
+      hint.textContent = action+' · '+source;
+    } else {
+      hint.textContent = canControl() ? '横拖幕布或按左右键，移动'+subject+'。' : '影偶取自本件拓片，动作与配色为艺术演绎。';
+    }
+  }
+  compact.addEventListener('change',describeStage);
+  clock.setAttribute('aria-live','off');
   function sync() {
     play.textContent = time >= duration ? '重播' : playing ? '暂停' : time === 0 ? '播放' : '继续';
     play.setAttribute('aria-pressed', String(playing));
@@ -79,8 +92,7 @@ export async function initTheatre(root) {
       act = index; beat = -1;
       status.textContent = (act+1)+' / '+acts.length+'　'+acts[act][1];
       tabs.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===act)));
-      const subject = key === 'feast' ? '项庄' : act === 0 ? '鸠车' : '舞者';
-      hint.textContent = canControl() ? '横拖幕布或按左右键，移动'+subject+'。' : '影偶取自本件拓片，动作与配色为艺术演绎。';
+      describeStage();
       canvas.style.cursor = canControl() ? 'grab' : 'default';
     }
     const t = time-(ends[act-1] || 0), progress = t/acts[act][0];
@@ -163,27 +175,52 @@ export async function initTheatre(root) {
     drag((target??.5)+(e.key==='ArrowLeft'?-.14:.14));
     keyTimer=setTimeout(release,560);
   };
+  // Keep keyboard navigation inside the enlarged stage. Preserve any pre-existing inert state.
+  const background = [];
+  function stageKeys(e) {
+    if (e.key==='Escape') {
+      e.preventDefault();
+      wide(false);
+    } else if (e.key==='Tab') {
+      const active = document.activeElement;
+      if (!panel.contains(active) || active === (e.shiftKey ? canvas : tabs.at(-1))) {
+        e.preventDefault();
+        (e.shiftKey ? tabs.at(-1) : canvas).focus();
+      }
+    }
+  }
   function wide(on) {
+    if (expanded === on) return;
     expanded=on;
     panel.classList.toggle('expanded',on);
     document.body.classList.toggle('watching',on);
-    for (const el of document.querySelectorAll('header.masthead,main,.guide-launcher,.back-to-top,.guide')) {
-      if (el.contains(panel)) continue;
-      el.inert=on;
-    }
     expand.textContent=on?'退出大屏':'大屏';
     expand.setAttribute('aria-pressed',String(on));
-    expand.focus({preventScroll:true});
+    describeStage();
+    if (on) {
+      for (let node=panel; node!==document.body; node=node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling===node || sibling.inert || !(sibling instanceof HTMLElement)) continue;
+          sibling.inert=true;
+          background.push(sibling);
+        }
+      }
+      panel.setAttribute('role','dialog');
+      panel.setAttribute('aria-modal','true');
+      panel.setAttribute('aria-label',key === 'feast' ? '鸿门宴皮影戏' : '许阿瞿皮影戏');
+      document.addEventListener('keydown',stageKeys);
+      canvas.focus({preventScroll:true});
+    } else {
+      document.removeEventListener('keydown',stageKeys);
+      panel.removeAttribute('role');
+      panel.removeAttribute('aria-modal');
+      panel.removeAttribute('aria-label');
+      for (const el of background) el.inert=false;
+      background.length=0;
+      (root.open ? expand : find('summary')).focus({preventScroll:true});
+    }
   }
   expand.onclick=()=>wide(!expanded);
-  panel.addEventListener('keydown',e=>{
-    if (!expanded) return;
-    if (e.key==='Escape') { e.preventDefault();wide(false); }
-    if (e.key==='Tab') {
-      if (e.shiftKey&&document.activeElement===canvas) { e.preventDefault(); tabs.at(-1).focus(); }
-      if (!e.shiftKey&&document.activeElement===tabs.at(-1)) { e.preventDefault(); canvas.focus(); }
-    }
-  });
   root.addEventListener('toggle',()=>{if(!root.open){ release(); if(expanded)wide(false); } schedule();});
   window.addEventListener('hashchange',()=>{if(expanded && location.hash!=='#'+root.id)wide(false);});
   document.addEventListener('visibilitychange',schedule);
