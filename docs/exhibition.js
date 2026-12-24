@@ -1,4 +1,4 @@
-import { lookup } from './guide.js';
+import { reply } from './guide.js';
 
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
@@ -644,7 +644,7 @@ const field = document.querySelector('#ask-input');
 const answer = document.querySelector('#answer');
 const api = document.documentElement.dataset.guideApi || (document.documentElement.dataset.publishMode === 'static' ? '' : '/api/ask');
 let request;
-let knowledge;
+let guideState = {};
 const guidePanel = document.querySelector('#guide');
 const guideLauncher = document.querySelector('#guide-launcher');
 const closeGuide = document.querySelector('#close-guide');
@@ -823,6 +823,7 @@ clearChat.addEventListener('click', () => {
   request?.abort();
   request = undefined;
   turns = [];
+  guideState = {};
   saveTurns();
   renderTurns();
   setSending(false);
@@ -886,7 +887,8 @@ form.addEventListener('submit', async event => {
   if (narrowGuide.matches) field.blur();
   const current = new AbortController();
   request = current;
-  const wantsDeepSeek = event.submitter?.dataset.askMode !== 'catalog';
+  const wantsDeepSeek = document.documentElement.dataset.publishMode !== 'static'
+    && event.submitter?.dataset.askMode !== 'catalog';
   const history = turns.filter(turn => turn.mode === 'deepseek').slice(-4)
     .flatMap(turn => [
       { role: 'user', content: turn.question },
@@ -894,7 +896,7 @@ form.addEventListener('submit', async event => {
     ]);
   field.value = '';
   setSending(true);
-  renderTurns({ question, label: wantsDeepSeek ? 'DeepSeek' : '馆藏资料库' });
+  renderTurns({ question, label: wantsDeepSeek ? 'DeepSeek' : '汉画导览' });
   let result;
   let fallbackReason;
   let traceId;
@@ -905,17 +907,8 @@ form.addEventListener('submit', async event => {
     result = remote?.mode === 'deepseek' ? remote : null;
     if (current.signal.aborted) return;
     if (!result) {
-      const dataPath = document.documentElement.dataset.publishMode === 'static'
-        ? './guide-data.json?v=curtain-1' : '/guide-data.json?v=curtain-1';
-      knowledge ||= fetch(dataPath).then(response => {
-        if (!response.ok) throw new Error('馆藏资料加载失败');
-        return response.json();
-      }).catch(error => { knowledge = null; throw error; });
-      // A long title in the automatic prefix can outrank the actual subject.
-      const catalog = await knowledge;
-      const topic = question.replace(/^关于《(?:鸿门宴|许阿瞿画像石)》，/, '');
-      result = lookup(topic, catalog);
-      if (topic !== question && !result.sources?.length) result = lookup(question, catalog);
+      result = await reply(question, guideState);
+      if (!current.signal.aborted) guideState = result.state;
     }
   } catch {
     result = { mode: 'error', answer: '资料暂时无法读取，可以重试或查看藏品介绍。', sources: [] };
@@ -939,7 +932,7 @@ form.addEventListener('submit', async event => {
     unconfigured: 'DeepSeek 尚未配置'
   };
   const label = result.mode === 'deepseek' ? 'DeepSeek · ' + result.model
-    : wantsDeepSeek ? (failureLabels[fallbackReason] || 'DeepSeek 未返回答复') + ' · 馆藏资料' : '馆藏资料库';
+    : wantsDeepSeek ? (failureLabels[fallbackReason] || 'DeepSeek 未返回答复') + ' · 馆藏资料' : '汉画导览';
   turns = [...turns, { question, answer: result.answer, label, sources: findGuideSources(result.sources), mode: result.mode, traceId, retryable: wantsDeepSeek && result.mode !== 'deepseek' }].slice(-maxTurns);
   saveTurns();
   renderTurns();
