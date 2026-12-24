@@ -244,7 +244,7 @@ def _fallback_respond(profile, session, message, kb):
         if any(word in text for word in ('开门', '几点开放')):
             return '馆藏资料没有当前开放时间，请以南阳市汉画馆当日公告为准。之前的导览安排已保留。'
         return '建议穿方便步行的鞋，根据当天气温搭配衣物。之前的导览安排已保留。'
-    if ('路线' in text or previous) and any(word in text for word in ('具体想改', '哪里需要调整', '哪部分', '改哪里', '哪一处')):
+    if ('路线' in text or previous) and any(word in text for word in ('具体想改', '哪里需要调整', '哪部分', '改哪里', '哪一处', '哪一段', '先问问我', '先别急着改')):
         session['pending'] = {'intent': 'revise_tour', 'focus': session.get('tour_focus', '全部')}
         return '你想改哪一站，或调整参观顺序、总时长还是每站停留时间？已有路线先保留。'
     if any(word in text for word in ('回到刚才', '按你调整后', '最终路线', '路线完整给我', '现在做到哪', '接着往下')):
@@ -306,6 +306,15 @@ def _fallback_respond(profile, session, message, kb):
             tour, used = build_tour(mins, focus, visited)
             if first_xu:
                 tour.sort(key=lambda stop: '许阿瞿' not in stop['exhibit'])
+        if ('鸿门宴' in text and '许阿瞿' in text and '缩短' in text
+            and any(word in text for word in ('省下', '加到', '留给'))):
+            feast_idx = next((i for i, stop in enumerate(tour) if '鸿门宴' in stop['exhibit'] and stop['minutes'] > 2), None)
+            xu_idx = next((i for i, stop in enumerate(tour) if '许阿瞿' in stop['exhibit']), None)
+            if feast_idx is not None and xu_idx is not None:
+                tour[feast_idx] = {**tour[feast_idx], 'minutes': tour[feast_idx]['minutes'] - 2}
+                tour[xu_idx] = {**tour[xu_idx], 'minutes': tour[xu_idx]['minutes'] + 2 + mins - used}
+                used = mins
+                style_ack += '已缩短鸿门宴站 2 分钟，将腾出的时间和剩余时间留给许阿瞿画像石。\n'
         session['tour'] = tour
         session['tour_focus'] = focus
         profile['latest_tour'] = tour
