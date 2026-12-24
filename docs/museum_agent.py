@@ -189,15 +189,29 @@ def _apply_actions(profile, session, actions):
                 session['current_exhibit'] = ex
 
 
+def _related_facts(text, kb):
+    if '瞿' in text and any(word in text for word in ('怎么读', '读音', '字音', '几岁', '年龄')):
+        facts, sources = search_kb('瞿字怎么读 年甫五岁', kb)
+        if facts:
+            return '\n\n' + '\n'.join(facts) + '\n\n' + _format_sources(sources)
+    if '鸿门宴' in text and any(word in text for word in ('人物', '辨析')):
+        facts, sources = search_kb('鸿门宴 人物 剑舞', kb)
+        if facts:
+            return '\n\n' + facts[0] + '\n\n' + _format_sources(sources)
+    return ''
+
+
 def _fallback_respond(profile, session, message, kb):
     text = unicodedata.normalize('NFKC', message).strip().rstrip('。!?！ ')
     if text in {'重置对话', '新对话'}:
         session.clear()
+        profile.pop('latest_tour', None)
         return '已清空当前观展会话状态，你的讲解风格偏好与收藏记录已保留。'
     if text == '清除记忆':
         profile.update(style='通俗', bookmarks=[], visited=[])
         profile.pop('route_preference', None)
         session.clear()
+        profile.pop('latest_tour', None)
         return '已清除讲解偏好、收藏、打卡记录和当前导览。'
     if '清除偏好' in text:
         profile['style'] = '通俗'
@@ -213,6 +227,7 @@ def _fallback_respond(profile, session, message, kb):
         profile.pop('route_preference', None)
         if any(word in text for word in ('结束', '取消任务', '重置', '到此为止', '到此结束')):
             session.clear()
+            profile.pop('latest_tour', None)
         return '已忘掉此前保存的路线习惯，当前没有需要沿用的路线约定。其他偏好、收藏和打卡保留。'
     if any(word in text for word in ('还记得', '约定了什么', '需要沿用', '查看路线习惯')):
         preference = profile.get('route_preference')
@@ -220,13 +235,25 @@ def _fallback_respond(profile, session, message, kb):
             memory = f'跨会话记忆来自你之前明确要求保存的原话：「{preference}」。'
         else:
             memory = '当前没有保存的路线约定，无需沿用以前的路线习惯。'
-        if '瞿' in text and any(word in text for word in ('怎么读', '几岁')):
-            facts, sources = search_kb('瞿怎么读 去世几岁 年甫五岁', kb)
-            return memory + '\n\n' + '\n'.join(facts) + '\n\n' + _format_sources(sources)
-        return memory
-    habit = re.search(r'(?:以后|今后|下次)[^。；;]{2,160}', text)
+        return memory + _related_facts(text, kb)
+    habit = re.search(r'(?:以后|今后|下次)[^。；;]{2,160}', message)
     if habit and any(word in text for word in ('每站', '路线', '停留')):
         profile['route_preference'] = habit.group(0)
+    previous = session.get('tour') or profile.get('latest_tour') or []
+    if any(word in text for word in ('开门', '穿什么鞋', '穿什么衣服', '几点开放')):
+        if any(word in text for word in ('开门', '几点开放')):
+            return '馆藏资料没有当前开放时间，请以南阳市汉画馆当日公告为准。之前的导览安排已保留。'
+        return '建议穿方便步行的鞋，根据当天气温搭配衣物。之前的导览安排已保留。'
+    if ('路线' in text or previous) and any(word in text for word in ('具体想改', '哪里需要调整', '哪部分', '改哪里', '哪一处')):
+        session['pending'] = {'intent': 'revise_tour', 'focus': session.get('tour_focus', '全部')}
+        return '你想改哪一站，或调整参观顺序、总时长还是每站停留时间？已有路线先保留。'
+    if any(word in text for word in ('回到刚才', '按你调整后', '最终路线', '路线完整给我', '现在做到哪', '接着往下')):
+        if previous:
+            pref = profile.get('route_preference')
+            acknowledgment = f'沿用你此前保存的路线习惯：「{pref}」。\n' if pref else ''
+            session.pop('pending', None)
+            return (acknowledgment + '继续使用已确认的路线，展品和各站时间如下。\n'
+                    + _format_tour(previous, pref) + _related_facts(text, kb))
     style_ack = ''
     for style in ('学术', '亲子', '通俗'):
         if style in text and any(k in text for k in ('风格', '模式', '切换', '改成', '用')):
@@ -237,6 +264,13 @@ def _fallback_respond(profile, session, message, kb):
     focus = next((name for name in ('鸿门宴', '许阿瞿') if name in text), None)
     if '鸿门宴' in text and '许阿瞿' in text:
         focus = '全部'
+    if any(word in text for word in ('看不到', '不开放', '跳过', '暂时关闭')):
+        if '鸿门宴' in text and '许阿瞿' not in text:
+            focus = '许阿瞿'
+        elif '许阿瞿' in text and '鸿门宴' not in text:
+            focus = '鸿门宴'
+    if '整条路线' in text and previous and not any(word in text for word in ('看不到', '跳过')):
+        focus = '全部' if len({stop['exhibit'] for stop in previous}) > 1 else focus
     m = re.search(r'(\d+)\s*分(?:钟)?', text)
     if not m and re.fullmatch(r'\d+', text) and pending.get('intent') == 'plan_tour':
         m = re.fullmatch(r'(\d+)', text)
@@ -253,6 +287,7 @@ def _fallback_respond(profile, session, message, kb):
         tour, used = build_tour(mins, focus, set(profile.get('visited', [])))
         session['tour'] = tour
         session['tour_focus'] = focus
+        profile['latest_tour'] = tour
         session.pop('pending', None)
         if not tour:
             return '当前时长内没有可安排的未参观站点。可以增加时长或换一件展品。'
@@ -260,7 +295,7 @@ def _fallback_respond(profile, session, message, kb):
             style_ack += f"已保存路线习惯：「{profile['route_preference']}」。\n"
         elif profile.get('route_preference'):
             style_ack += f"沿用此前保存的路线习惯：「{profile['route_preference']}」。\n"
-        return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour, profile.get('route_preference')) + '\n\n' + _format_sources(search_kb(text, kb)[1])
+        return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour, profile.get('route_preference')) + '\n\n' + _format_sources(search_kb(text, kb)[1]) + _related_facts(text, kb)
 
     if (text in {'查看路线', '继续导览', '查看进度'}
         or any(k in text for k in ('最终路线', '完整版', '现在做到哪一步'))):
