@@ -235,6 +235,24 @@ def _fallback_respond(profile, session, message, kb):
     )
 
 
+def _ask_hosted_model(endpoint, message, sources):
+    import httpx
+
+    if len(message) > 160:
+        return None
+    try:
+        response = httpx.post(endpoint, json={'question': message, 'history': []}, timeout=12)
+        response.raise_for_status()
+        data = response.json()
+        answer = data.get('answer')
+        if data.get('mode') == 'deepseek' and isinstance(answer, str) and answer.strip():
+            logger.info('Hosted DeepSeek answer received')
+            return answer.strip() + '\n\n' + _format_sources(sources)
+    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+        logger.warning('Hosted DeepSeek unavailable: %s', type(exc).__name__)
+    return None
+
+
 def respond(profile, session, message, *, use_model=True):
     profile.setdefault('style', '通俗')
     profile.setdefault('bookmarks', [])
@@ -251,6 +269,13 @@ def respond(profile, session, message, *, use_model=True):
 
     api_key = os.environ.get('DEEPSEEK_API_KEY') or os.environ.get('LLM_API_KEY')
     if not api_key:
+        endpoint = os.environ.get('HAN_DEEPSEEK_ASK_URL')
+        if endpoint and answers and re.search(r'[？?]|怎么|如何|为什么|什么意思', message) and not (
+            session.get('pending') or any(word in message for word in (
+                '路线', '规划', '导览', '参观', '收藏', '打卡', '偏好', '模式', '风格'
+            ))
+        ):
+            return _ask_hosted_model(endpoint, message, sources) or _fallback_respond(profile, session, message, kb)
         return _fallback_respond(profile, session, message, kb)
 
     import httpx
