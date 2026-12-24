@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import time
+import unicodedata
 
 logger = logging.getLogger('han-art-agent.engine')
 
@@ -175,32 +176,40 @@ def _apply_actions(profile, session, actions):
 
 
 def _fallback_respond(profile, session, message, kb):
-    text = message.strip()
+    text = unicodedata.normalize('NFKC', message).strip().rstrip('。!?！ ')
     if text in {'重置对话', '新对话'}:
         session.clear()
         return '已清空当前观展会话状态，你的讲解风格偏好与收藏记录已保留。'
-    if '清除偏好' in text or '清除记忆' in text:
+    if text == '清除记忆':
+        profile.update(style='通俗', bookmarks=[], visited=[])
+        session.clear()
+        return '已清除讲解偏好、收藏、打卡记录和当前导览。'
+    if '清除偏好' in text:
         profile['style'] = '通俗'
         profile['bookmarks'] = []
         return '已清除讲解风格与收藏记忆，恢复默认「通俗」风格。'
     if '查看偏好' in text or '查看记忆' in text:
         bm = '、'.join(profile['bookmarks']) if profile['bookmarks'] else '暂无'
         return f"当前讲解风格：{profile['style']}；已收藏知识点：{bm}；已打卡站点数：{len(profile['visited'])}。"
+    style_ack = ''
     for style in ('学术', '亲子', '通俗'):
         if style in text and any(k in text for k in ('风格', '模式', '切换', '改成', '用')):
             profile['style'] = style
-            return f'已记住你的讲解风格偏好为「{style}」，后续导览将按此风格为你讲解。'
+            style_ack = f'已记住「{style}」讲解偏好。\n'
+            break
     pending = session.get('pending') or {}
     focus = next((name for name in ('鸿门宴', '许阿瞿') if name in text), None)
     if '鸿门宴' in text and '许阿瞿' in text:
         focus = '全部'
-    m = re.search(r'(\d+)\s*分钟', text)
+    m = re.search(r'(\d+)\s*分(?:钟)?', text)
+    if not m and re.fullmatch(r'\d+', text) and pending.get('intent') == 'plan_tour':
+        m = re.fullmatch(r'(\d+)', text)
     wants_tour = (bool(m) and focus == '全部') or text not in {'查看路线', '继续导览', '查看进度'} and any(k in text for k in ('路线', '规划', '导览', '怎么逛', '参观', '重排', '改成'))
     if wants_tour or (pending.get('intent') == 'plan_tour' and m):
         focus = focus or pending.get('focus') or session.get('tour_focus') or '全部'
         if not m:
             session['pending'] = {'intent': 'plan_tour', 'focus': focus}
-            return '好的，我可以为你规划《石上有汉》观展路线！请问你大概有多少分钟时间？（例如 15 分钟或 30 分钟）'
+            return style_ack + '好的，我可以为你规划《石上有汉》观展路线！请问你大概有多少分钟时间？（例如 15 分钟或 30 分钟）'
         mins = int(m.group(1))
         if not 5 <= mins <= 90:
             session['pending'] = {'intent': 'plan_tour', 'focus': focus}
@@ -211,9 +220,11 @@ def _fallback_respond(profile, session, message, kb):
         session.pop('pending', None)
         if not tour:
             return '当前时长内没有可安排的未参观站点。可以增加时长或换一件展品。'
-        return f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour) + '\n\n' + _format_sources(search_kb(text, kb)[1])
+        return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour) + '\n\n' + _format_sources(search_kb(text, kb)[1])
 
     if text in {'查看路线', '继续导览', '查看进度'}:
+        if pending:
+            return f"路线范围为「{pending['focus']}」，还需要参观时长。"
         return _format_tour(session.get('tour')) or '当前没有尚待参观的路线站点。'
     if text in {'打卡', '看完这一站'} and session.get('tour'):
         stop = session['tour'][0]
@@ -226,7 +237,9 @@ def _fallback_respond(profile, session, message, kb):
     answers, sources = search_kb(text, kb)
     if answers:
         follow_up = '\n\n你也可以继续告诉我有多少分钟，我会接着规划原路线。' if pending else ''
-        return '\n'.join(answers) + '\n\n' + _format_sources(sources) + follow_up
+        return style_ack + '\n'.join(answers) + '\n\n' + _format_sources(sources) + follow_up
+    if style_ack:
+        return style_ack.strip()
     return (
         '欢迎来到「石上有汉 · 南阳汉画智能导览助手」！\n'
         '你可以向我提问《鸿门宴》《许阿瞿画像石》、原石与拓片对比、「瞿」字读音，'
