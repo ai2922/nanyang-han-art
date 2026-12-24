@@ -1,4 +1,4 @@
-import { reply } from './guide.js';
+import { reply } from './guide.js?v=stone-12';
 
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
@@ -72,7 +72,19 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     clearTimeout(animateTimer);
     animateTimer = setTimeout(() => viewport.classList.remove('is-animating'), 480);
   }
-  rubbingPane.append(comparison);
+  // Landmarks on the two source images, expressed as percentages of their own frames.
+  const rubbingTarget = reticle.cloneNode();
+  rubbingPane.append(comparison,rubbingTarget);
+  const landmarks = exhibit.dataset.exhibit==='feast' ?
+    [[10.5,55,10,46],[20,55,20,47],[34,55,35,48],[51,54,52,47],[67,55,68,46],[86,55,86,48]]:
+    [[84,31,85,33],[50,57,50,61],[10,49,7,49]];
+  for(const [index,b] of [...exhibit.querySelectorAll('.focus-list button,.figure-names button')].entries()){
+    const [sx,sy,rx,ry]=landmarks[index];Object.assign(b.dataset,{sx,sy,rx,ry});
+  }
+  function landmark(rub=false){
+    const data=focusedDetail.dataset;
+    return [Number((rub?data.rx:data.sx)??data.x)/100,Number((rub?data.ry:data.sy)??data.y)/100];
+  }
   viewport.append(stonePane, rubbingPane);
   viewer.append(controlsTemplate.content.cloneNode(true));
   const controls = viewer.querySelector('.controls');
@@ -104,17 +116,25 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     x = clamp(x, -maxX, maxX);
     y = clamp(y, -maxY, maxY);
     picture.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+    rubbingTarget.classList.remove("is-visible");
     if (!rubbingPane.hidden) {
       const compareRatio = (comparison.naturalWidth || 1) / (comparison.naturalHeight || 1);
       const cw = Math.min(width, height * compareRatio) * scale;
       const ch = Math.min(height, width / compareRatio) * scale;
-      const compareX = clamp(x*cw/sw,-Math.max(0,(cw-width)/2),Math.max(0,(cw-width)/2));
-      const compareY = clamp(y*ch/sh,-Math.max(0,(ch-height)/2),Math.max(0,(ch-height)/2));
+      const [sx,sy]=focusedDetail?landmark():[0,0];
+      const [rx,ry]=focusedDetail?landmark(true):[0,0];
+      const weight = Math.min(1,scale-1);
+      const compareX = clamp(x*cw/sw+(sx-rx)*cw*weight,-Math.max(0,(cw-width)/2),Math.max(0,(cw-width)/2));
+      const compareY = clamp(y*ch/sh+(sy-ry)*ch*weight,-Math.max(0,(ch-height)/2),Math.max(0,(ch-height)/2));
+      if(focusedDetail){
+        rubbingTarget.style.left = (width/2+compareX+(rx-.5)*cw)+'px';
+        rubbingTarget.style.top = (height/2+compareY+(ry-.5)*ch)+'px';
+        rubbingTarget.classList.add('is-visible');
+      }
       comparison.style.transform = `translate(${compareX}px,${compareY}px) scale(${scale})`;
     }
     if (focusedDetail) {
-      const u = Number(focusedDetail.dataset.x) / 100;
-      const v = Number(focusedDetail.dataset.y) / 100;
+      const [u,v]=landmark(mode==='rubbing');
       reticle.style.left = `${width / 2 + x + (u - 0.5) * fitWidth * scale}px`;
       reticle.style.top = `${height / 2 + y + (v - 0.5) * fitHeight * scale}px`;
       reticle.classList.add('is-visible');
@@ -155,7 +175,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
 
   function positionDetail() {
     if (focusedDetail) {
-      seek(Number(focusedDetail.dataset.x) / 100, Number(focusedDetail.dataset.y) / 100);
+      seek(...landmark(mode==='rubbing'));
     } else {
       paint();
     }
@@ -181,6 +201,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
 
   async function selectImage(target) {
     mode = target;
+    lastBox=undefined;
     for (const button of controls.querySelectorAll('[data-media]')) button.setAttribute('aria-pressed', String(target === button.dataset.media));
     rubbingPane.hidden = target !== 'compare';
     viewer.classList.toggle('is-comparing', !rubbingPane.hidden);
@@ -203,7 +224,15 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
   miniature.src = picture.src;
   picture.addEventListener('load', positionDetail);
   comparison.addEventListener('load', paint);
-  new ResizeObserver(paint).observe(viewport);
+  let lastBox;
+  new ResizeObserver(()=>{
+    const {fitWidth,fitHeight}=dimensions();
+    if(lastBox?.w&&lastBox.h&&fitWidth&&fitHeight){
+      x*=fitWidth/lastBox.w; y*=fitHeight/lastBox.h;
+    }
+    lastBox={w:fitWidth,h:fitHeight};
+    paint();
+  }).observe(viewport);
   controls.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -303,7 +332,7 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (scroll) { x += scroll[0]; y += scroll[1]; paint(); }
     else if (['+','='].includes(event.key)) zoom(scale*1.3);
     else if (event.key === '-') zoom(scale/1.3);
-    else if (event.key === '0') reset();
+    else if (event.key === '0') resetDetail();
     else return;
     event.preventDefault();
   });
@@ -333,16 +362,30 @@ for (const exhibit of document.querySelectorAll('.exhibit')) {
     if (film.open) loadFilm();
     else video.pause();
   });
+  // A basic classroom HTTP server can ignore Range requests; make its local videos seekable.
+  let localMedia, selection=0;
+  async function scene(at) {
+    const id=++selection;
+    if (at>0 && ['127.0.0.1','localhost','[::1]'].includes(location.hostname) && !video.src.startsWith('blob:')) {
+      try {
+        localMedia ||= fetch(film.dataset.video).then(r=>{if(!r.ok)throw Error();return r.blob()}).then(URL.createObjectURL.bind(URL));
+        const src=await localMedia;
+        if (id!==selection||!film.open) return;
+        video.src=src;
+      } catch {localMedia=null;}
+    }
+    if (video.readyState) video.currentTime = at;
+    else video.onloadedmetadata=()=>{video.currentTime=at; video.onloadedmetadata=null;};
+    video.play().catch(error => {
+      if (error.name!=='AbortError' && error.name!=='NotAllowedError') failure.hidden=false;
+    });
+  }
   const chapters = [...film.querySelectorAll('[data-time]')];
   for (const chapter of film.querySelectorAll('[data-time],[data-seek]')) {
     chapter.addEventListener('click', () => {
       loadFilm();
       const at = Number(chapter.dataset.time ?? chapter.dataset.seek);
-      if (video.readyState) video.currentTime = at;
-      else video.onloadedmetadata=()=>{video.currentTime=at; video.onloadedmetadata=null;};
-      video.play().catch(error => {
-        if (error.name!=='AbortError') failure.hidden=false;
-      });
+      scene(at);
       if (chapter.hasAttribute('data-seek')) video.scrollIntoView({block:'center',behavior:'instant'});
     });
   }
@@ -403,10 +446,11 @@ function swordTone(light, base, x, y) {
   const focus = Math.max(sword, sleeve);
   const residual = light - base;
   const detail = Math.sign(residual) * Math.max(0, Math.abs(residual) - (1 - focus) * 1.7);
-  const softlyCompressed = 155 + (base - 155) * (.86 + .16 * focus);
-  const highlights = Math.max(0, softlyCompressed - 184);
-  const tone = softlyCompressed - highlights * highlights / (highlights + 44) * (1 - .68 * focus);
-  return clamp(tone + detail * (.60 + 1.08 * focus), 7, 249);
+  // Soft S curve on the base layer, then add back fine detail with a spatially varying gain.
+  const tone = 150 + 95 * Math.tanh((base-166) * (1.28 + .38 * focus) / 95);
+  const edge = detail * (.68 + .82 * focus);
+  const room = edge>0 ? 251-tone : tone-6;
+  return tone + room * Math.tanh(edge / room);
 }
 
 function labPixels(canvas, original, crop) {
@@ -558,6 +602,14 @@ for (const lab of document.querySelectorAll('.media-lab')) {
   if (!strength || !original || !canvas) continue;
   const output = lab.querySelector('.lab-controls output');
   const status = lab.querySelector('.lab-result');
+  const meter=document.createElement('p');
+  meter.className='tone-meter';
+  lab.querySelector('.lab-surfaces').after(meter);
+  function spread(grid){
+    let sum=0,square=0;
+    for (const value of grid) {sum+=value;square+=value*value}
+    return Math.sqrt(Math.max(0,square/grid.length-(sum/grid.length)**2)).toFixed(1);
+  }
   const [sourceSurface, resultSurface] = lab.querySelectorAll('.lab-plot');
   const surfaceStrength = lab.querySelector('[data-surface-strength]');
   const columns = 68;
@@ -574,6 +626,9 @@ for (const lab of document.querySelectorAll('.media-lab')) {
       frame.data[i + 2] = input[i + 2] + (target[i + 2] - input[i + 2]) * amount;
     }
     context.putImageData(frame, 0, 0);
+    const before=pixels.sourceGrid;
+    const now=before.map((v,i)=>v+amount*(pixels.targetGrid[i]-v));
+    meter.textContent='亮度标准差（68 × 44 网格）　原照 '+spread(before)+'　当前 '+spread(now);
     if (amount === 0) {
       const plotContext = resultSurface.getContext('2d');
       plotContext.clearRect(0, 0, resultSurface.width, resultSurface.height);
@@ -645,6 +700,8 @@ const answer = document.querySelector('#answer');
 const api = document.documentElement.dataset.guideApi || (document.documentElement.dataset.publishMode === 'static' ? '' : '/api/ask');
 let request;
 let guideState = {};
+const memoryKey='han-guide-tab-v1';
+try { guideState=JSON.parse(sessionStorage.getItem(memoryKey)||'{}')||{}; } catch {}
 const guidePanel = document.querySelector('#guide');
 const guideLauncher = document.querySelector('#guide-launcher');
 const closeGuide = document.querySelector('#close-guide');
@@ -697,6 +754,7 @@ guideLauncher.addEventListener('click', () => {
   guideTrigger = guideLauncher;
   setGuideOpen(true, true);
 });
+guidePanel.querySelector('a[href="#guide-info"]').addEventListener('click',()=>setGuideOpen(false,false));
 closeGuide.addEventListener('click', () => setGuideOpen(false, true));
 for (const link of document.querySelectorAll('a[href="#guide"]')) {
   link.addEventListener('click', event => {
@@ -772,6 +830,10 @@ function addBubble(role, label, content, sources = [], traceId) {
   heading.textContent = label;
   const text = document.createElement('p');
   text.textContent = content;
+  if (role === 'assistant' && sources.length) {
+    const main = content.split('\n').filter(line => !sources.some(s => line.includes(s.href))).join('\n').replace(/(?:资料来源|参考来源|参考资料)[：:]?\s*$/,'').trim();
+    if (main) text.textContent = main;
+  }
   bubble.append(heading, text);
   for (const source of findGuideSources(sources)) {
     const link = document.createElement('a');
@@ -785,6 +847,17 @@ function addBubble(role, label, content, sources = [], traceId) {
     const trace = document.createElement('small');
     trace.textContent = '追踪号 ' + traceId.slice(0, 8);
     bubble.append(trace);
+  }
+  if (role === 'assistant') {
+    const clue = !sources.length ? null : /鸠车|牵绳/.test(content) ? ['cart','看牵绳和车轮'] : /项伯|项庄/.test(content) ? ['guard','看席间站位'] : /年甫|五岁/.test(content) ? ['age','看铭文出处'] : /许阿瞿/.test(content) ? ['name','看名字的位置'] : null;
+    if (clue) {
+      const jump = document.createElement('a');
+      jump.href = '#read-' + clue[0];
+      jump.textContent = clue[1] + ' →';
+      jump.className = 'clue-link';
+      jump.addEventListener('click', () => setGuideOpen(false, false));
+      bubble.append(jump);
+    }
   }
   answer.append(bubble);
 }
@@ -824,6 +897,7 @@ clearChat.addEventListener('click', () => {
   request = undefined;
   turns = [];
   guideState = {};
+  try {sessionStorage.removeItem(memoryKey)} catch {}
   saveTurns();
   renderTurns();
   setSending(false);
@@ -908,7 +982,10 @@ form.addEventListener('submit', async event => {
     if (current.signal.aborted) return;
     if (!result) {
       result = await reply(question, guideState);
-      if (!current.signal.aborted) guideState = result.state;
+      if (!current.signal.aborted) {
+        guideState = result.state;
+        try {sessionStorage.setItem(memoryKey,JSON.stringify(guideState))} catch {}
+      }
     }
   } catch {
     result = { mode: 'error', answer: '资料暂时无法读取，可以重试或查看藏品介绍。', sources: [] };

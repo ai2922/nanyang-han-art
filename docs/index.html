@@ -16,11 +16,13 @@
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23873e2d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffebce' font-family='serif' font-weight='700' font-size='38'%3E%E6%BC%A2%3C/text%3E%3C/svg%3E">
 
-<link rel="stylesheet" href="./exhibition.css?v=curtain-2">
+<link rel="stylesheet" href="./exhibition.css?v=stone-12">
 
-<script type="module" src="./exhibition.js?v=shared-guide-1"></script>
+<script type="module" src="./exhibition.js?v=stone-12"></script>
 
-</head>
+<link rel="stylesheet" href="./paths.css?v=12">
+<script defer src="./paths.js?v=12"></script>
+<link rel="stylesheet" href="./insight.css?v=12"><script defer src="./insight.js?v=12"></script></head>
 
 <body>
 
@@ -45,26 +47,27 @@
         <div class="cover-title">
           <p class="kicker">南阳市汉画馆藏品专题</p>
           <h1 id="page-title">石上有汉</h1>
-          <p>一场宴席，一个孩子。<br>两方南阳画像石，留下两段故事。</p>
+          <p>顺着一把剑、一根牵绳，<br>读懂两方南阳汉画像石。</p>
         </div>
+        <a href="#read-sword" class="start-path">跟着线索看汉画 <span aria-hidden="true">→</span></a>
         <div class="cover-scene" aria-hidden="true">
           <i></i><b></b><em></em>
         </div>
       </header>
       <nav class="cover-collection" aria-label="选择藏品与观看方式">
         <section class="cover-object cover-feast">
-          <a class="piece" href="#feast-story">
+          <a class="piece" href="#read-sword">
             <div class="cover-image"><img src="./media/feast.webp" width="2240" height="896" alt="鸿门宴原石局部" fetchpriority="high"></div>
-            <div class="cover-caption"><h2>鸿门宴</h2><p>席间舞剑，谁在护着刘邦？</p></div>
+            <div class="cover-caption"><h2>鸿门宴</h2><p>谁在护着刘邦？</p></div>
           </a>
           <div class="view-links"><a href="#feast-story">读原石</a><a href="#feast-shadow">看皮影</a><a href="#feast-film">看短片</a></div>
         </section>
         <section class="cover-object cover-aq">
-          <a class="piece" href="#aq-story">
+          <a class="piece" href="#read-name">
             <div class="cover-image"><img src="./media/aq-official.jpg" width="626" height="398" alt="许阿瞿画像石局部" decoding="async"></div>
             <div class="cover-caption"><h2>许阿瞿画像石</h2><p>孩子的名字刻在哪儿？</p></div>
           </a>
-          <div class="view-links"><a href="#aq-inscription">读铭文</a><a href="#aq-shadow">看皮影</a><a href="#aq-film">看短片</a></div>
+          <div class="view-links"><a href="#aq-story">读原石</a><a href="#aq-shadow">看皮影</a><a href="#aq-film">看短片</a></div>
         </section>
       </nav>
     </section>
@@ -91,11 +94,11 @@
 
         <div><p class="kicker">南阳市汉画馆藏</p><h3 id="feast-title">鸿门宴</h3><p class="exhibit-pronunciation exhibit-idiom">项庄舞剑，意在沛公</p></div>
 
-        <p>汉代画像石 · 据《史记》读图</p>
+        <p>汉代画像石 · 题材释读参照《史记》</p>
 
       </header>
       <nav class="exhibit-shortcuts" aria-label="鸿门宴参观入口">
-        <a href="#feast-detail" data-start-detail>读剑舞刻线</a>
+        <a href="#read-sword">循迹读画</a>
         <a href="#feast-shadow">看皮影</a>
         <a href="#feast-film">看短片</a>
         <a href="#guide" data-guide-exhibit="鸿门宴">问这件藏品</a>
@@ -115,7 +118,7 @@
 
       </section>
 
-      <div class="exhibit-detail-entry" id="feast-detail"><button class="task-secondary" type="button" data-find="51" data-x="53" data-y="38" data-find-mode="detail" data-description="看举剑者抬起的手臂，再顺着斜线看向右下方。切换原石和拓片，比较衣袖的轮廓。" hidden>看清剑舞刻线</button></div>
+      <div class="exhibit-detail-entry" id="feast-detail"><button class="task-secondary" type="button" data-find="51" data-x="52" data-y="37" data-rx="53" data-ry="31" data-find-mode="detail" data-description="从舞者举起的手，沿剑锋向左上看。切换原石和拓片，比较衣袖的轮廓。" hidden>看清剑舞刻线</button></div>
       <div class="viewer" data-stone="./media/feast.webp" data-rubbing="./media/feast-rubbing.webp" data-title="鸿门宴">
 
         <div class="viewport" tabindex="0" aria-label="鸿门宴读图，可拖动或使用方向键，使用加减键缩放"><img alt="鸿门宴画像石全幅" src="./media/feast.webp" width="2240" height="896" draggable="false" decoding="async"></div>
@@ -123,7 +126,7 @@
       </div>
 
       <ol class="figure-names" aria-label="画中人物，从左到右"><li style="left:10%"><button type="button" data-x="10" data-y="53" data-description="仆从 · 垂手侍立" aria-pressed="false"><strong>仆从</strong><span>垂手侍立</span></button></li><li style="left:20%"><button type="button" data-x="20" data-y="53" data-description="仆从 · 屈膝侍立" aria-pressed="false"><strong>仆从</strong><span>屈膝侍立</span></button></li><li style="left:34%"><button type="button" data-x="34" data-y="53" data-description="项伯 · 拱手欲起" aria-pressed="false"><strong>项伯</strong><span>拱手欲起</span></button></li><li style="left:51%"><button type="button" data-x="51" data-y="53" data-description="项庄 · 扬臂舞剑" aria-pressed="false"><strong>项庄</strong><span>扬臂舞剑</span></button></li><li style="left:67%"><button type="button" data-x="67" data-y="53" data-description="刘邦 · 戴冠拱手" aria-pressed="false"><strong>刘邦</strong><span>戴冠拱手</span></button></li><li style="left:86%"><button type="button" data-x="86" data-y="53" data-description="项羽 · 按剑跪坐" aria-pressed="false"><strong>项羽</strong><span>按剑跪坐</span></button></li></ol>
-      <p class="attribution">人物位置按徐潮海、季伟的释读标示。点人名可放大查看。</p>
+      <p class="attribution">点人名看局部。人物身份采用徐潮海、季伟的一种释读。<a href="#feast-detail" data-start-detail>对读剑舞刻线</a></p>
 
       <div class="gallery-evidence">
 
@@ -241,7 +244,7 @@
 
         <p class="lab-result" role="status"></p>
 
-        <p class="lab-method"><strong>处理过程</strong> 先把局部亮度分成较平缓的明暗和细节，再用柔和的区域权重强化剑锋与衣袖附近的刻线。周围石面压低小幅起伏，亮部逐渐收束。滑块控制这一处理的强度。</p>
+        <p class="lab-method"><strong>处理过程</strong> 先把局部亮度分成较平缓的明暗和细节，用 S 形曲线拉开中间调，再强化剑锋与衣袖附近的刻线。周围石面压低小幅起伏，亮部逐渐收束。数值反映取样网格的亮度分布，不能用来判断刻痕深度或给美感打分。</p>
 
       </details>
 
@@ -251,13 +254,13 @@
 
       <header class="exhibit-heading">
 
-        <div><p class="kicker">南阳市汉画馆藏 <span class="treasure-badge">镇馆之宝</span></p><h3 id="aq-title">许阿瞿画像石</h3><p class="exhibit-pronunciation">许阿瞿（Xǔ Āqú）</p><p class="exhibit-pronunciation exhibit-idiom">一个五岁孩子的名字</p></div>
+        <div><p class="kicker">南阳市汉画馆藏 <span class="treasure-badge">东汉</span></p><h3 id="aq-title">许阿瞿画像石</h3><p class="exhibit-pronunciation">许阿瞿（Xǔ Āqú）</p><p class="exhibit-pronunciation exhibit-idiom">一个五岁孩子的名字</p></div>
 
         <p>东汉建宁三年 · 公元 170 年<br>1973 年南阳李相公庄出土</p>
 
       </header>
       <nav class="exhibit-shortcuts" aria-label="许阿瞿画像石参观入口">
-        <a href="#aq-inscription">读铭文</a>
+        <a href="#read-name">循迹读画</a>
         <a href="#aq-shadow">看皮影</a>
         <a href="#aq-film">看短片</a>
         <a href="#guide" data-guide-exhibit="许阿瞿画像石">问这件藏品</a>
@@ -290,7 +293,7 @@
 
       </div>
 
-      <ul class="image-credits" aria-label="影像来源"><li><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427" target="_blank" rel="noopener noreferrer">原石、拓片与释读 · 河南博物院</a></li><li><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Xu_Azhai_Enjoying_Dancing_and_Music.jpg" target="_blank" rel="noopener noreferrer">展厅实拍参考 · Windmemories（CC BY-SA 4.0）</a></li></ul>
+      <ul class="image-credits" aria-label="影像来源"><li><a href="https://www.chnmus.net/ch/collection/appraise/details.html?id=512156316788480427" target="_blank" rel="noopener noreferrer">原石、拓片与释读 · 河南博物院</a></li><li><a href="https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Xu_Azhai_Enjoying_Dancing_and_Music.jpg" target="_blank" rel="noopener noreferrer">展厅实拍参考 · Windmemories（CC BY-SA 4.0）</a></li><li><a href="#aq-inscription">对读六列铭文 ↓</a></li></ul>
 
       <div class="reading-grid">
 
@@ -341,7 +344,7 @@
             <a href="./media/aq-stone-detail.png" target="_blank" rel="noopener"><img src="./media/aq-stone-detail.png" width="172" height="600" loading="lazy" alt="同一张原石照片经光照校正和局部对比度增强后的结果"></a>
           </figure>
         </div>
-        <details class="reference"><summary>对读拓片和释文</summary><p>左图为拓片。右侧据牛天伟的释文重新分行，竖排从右往左读。末两行有 16 字难以辨认，释文用“□”保留缺字。</p>
+        <details class="reference"><summary>对读拓片和释文</summary><p>左图为拓片。右侧据牛天伟的释文重新分行，竖排从右往左读。部分文字漫漶，馆方记载有 16 字难以辨认，释文用“□”保留缺字。</p>
           <div class="inscription-pair">
           <figure><figcaption>铭文拓片</figcaption><img src="./media/aq-inscription-official.jpg" width="148" height="600" loading="lazy" alt="河南博物院所刊铭文拓片"></figure>
           <figure class="inscription-transcript-card">
@@ -524,7 +527,7 @@
         <div class="screening">
           <video controls playsinline preload="none" width="1280" height="720" poster="./media/aq-poster.webp" aria-label="许阿瞿讲解短片，中文字幕和器乐配乐"></video>
           <div class="film-error" hidden role="status">短片暂时无法播放。<button type="button">重试</button> 或展开下方字幕。</div>
-          <div class="film-chapters" role="group" aria-label="许阿瞿短片章节"><button type="button" data-time="0"><span>0:00</span>开场</button><button type="button" data-time="11"><span>0:11</span>牵鸠车</button><button type="button" data-time="25"><span>0:25</span>百戏浮雕</button><button type="button" data-time="32"><span>0:32</span>读铭文</button></div>
+          <div class="film-chapters" role="group" aria-label="许阿瞿短片章节"><button type="button" data-time="0"><span>0:00</span>开场</button><button type="button" data-time="11"><span>0:11</span>牵鸠车</button><button type="button" data-time="21"><span>0:21</span>下层百戏</button><button type="button" data-time="32"><span>0:32</span>读铭文</button></div>
         </div>
         <p class="film-note">中文字幕 · 原创器乐配乐 · 可静音观看</p>
         <details class="film-tech"><summary>读字幕，点时间回看镜头</summary><ol class="transcript"><li><button type="button" data-seek="5">0:05</button>榻上坐着一个孩子。</li><li><button type="button" data-seek="7.5">0:07</button>他面前刻着三个字，许阿瞿。</li><li><button type="button" data-seek="11">0:11</button>沿着孩子手中的绳子，往右看。</li><li><button type="button" data-seek="13.5">0:13</button>那只带轮子的小鸟，叫鸠车。</li><li><button type="button" data-seek="16">0:16</button>南阳还出土过一辆铜鸠车。</li><li><button type="button" data-seek="18.5">0:18</button>大鸟背上，伏着一只小鸟。</li><li><button type="button" data-seek="21">0:21</button>下层更热闹。有人抛丸，有人踏盘起舞。</li><li><button type="button" data-seek="25">0:25</button>听，鼓点响了，弦声跟着进来。</li><li><button type="button" data-seek="28.5">0:28</button>最右边的人，正吹着排箫。</li><li><button type="button" data-seek="32">0:32</button>左边六列字，写着家人的悼念。</li><li><button type="button" data-seek="35.5">0:35</button>许阿瞿离世时，才五岁。</li><li><button type="button" data-seek="39">0:39</button>家人把他的名字，刻在这片欢声里。</li></ol></details>
@@ -595,6 +598,7 @@
 
         <li><a href="#feast-lab">操作鸿门宴图像对照</a> · <a href="#aq-lab">操作许阿瞿图像对照</a></li>
 
+        <li><strong>循迹读画</strong> <a href="#read-sword">六处图像对读</a>分别标注原石和拓片。每处都可下载原始像素坐标、图像出处、释读依据和短片时间点。两种影像的视角与留白不同，标记只表示对应内容。</li>
         <li><strong>采集与溯源</strong> 展签列出原石摄影、拓片及释文的来源。《鸿门宴》人物沿用一种学者释读，动作依据《史记》演绎。</li>
 
         <li><strong>图像处理与三维</strong> 根据拓片的图像明暗与轮廓构造估算高度，生成三角网格。虚拟相机和侧光在网格上移动，让轮廓的起伏可见。网格用于图像演绎，原石的精确深度需要实测。</li>
@@ -609,7 +613,10 @@
   </div>
 
 </main>
-<footer class="site-footer shell"><span>石上有汉　·　多媒体技术与应用课程作品</span><a href="#media-methods">制作方法</a><a href="#home">回到展览首页 ↑</a></footer>
+<details id="guide-info" class="shell guide-info"><summary>导览助手与资料说明</summary>
+<p>网页端根据本站馆藏资料回答问题，路线规划和偏好设置由浏览器内的导览程序处理。你可以问“规划 10 分钟观展路线”也可以指定亲子讲解。路线时间仅供参考。由图片推断的人物身份请与出处对读。</p>
+<p>石上有汉 · 南阳汉画智能导览助手　北邮小镇 ACPs 02.02 · AIC 1.2.156.3088.1.1.NXPLD1.E0MFB4.V2PCGD.0MB2</p></details>
+<footer class="site-footer shell"><span>石上有汉　·　多媒体技术与应用课程作品（非馆方官网）</span><a href="#media-methods">制作方法</a><a href="#home">回到展览首页 ↑</a></footer>
 
 <button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
@@ -631,7 +638,7 @@
 
       <div class="guide-heading">
 
-        <div><h2 id="guide-title">导览智能体 <span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:rgba(196,120,62,.18);color:#e6b88a;margin-left:6px;vertical-align:middle;" title="AIC: 1.2.156.3088.1.1.NXPLD1.E0MFB4.V2PCGD.0MB2">ACPs · 北邮小镇已认证</span></h2></div>
+        <div><h2 id="guide-title">汉画导览</h2></div>
 
         <div class="guide-tools">
 
@@ -649,11 +656,11 @@
 
         <button type="button">规划 20 分钟观展路线</button>
 
-        <button type="button">用学术风格解释「许阿瞿」读音</button>
+        <button type="button">许阿瞿怎么读？</button>
 
-        <button type="button">对比《鸿门宴》与《许阿瞿》</button>
+        <button type="button">项伯在哪儿？</button>
 
-        <button type="button">什么是东汉铜鸠车？</button>
+        <button type="button">孩子牵的小车叫什么？</button>
 
         <button type="button">原石和拓片有什么区别？</button>
 
@@ -663,16 +670,16 @@
 
         <label class="guide-question-label" for="ask-input">你的问题</label>
 
-        <div class="ask-row"><input id="ask-input" enterkeyhint="send" autocomplete="off" maxlength="160" placeholder="想问什么？" required></div>
+        <div class="ask-row"><input id="ask-input" enterkeyhint="send" autocomplete="off" maxlength="160" placeholder="问人物、铭文或路线…" required></div>
 
         <div class="ask-actions">
 
-          <button type="submit" class="action" data-ask-mode="deepseek">问汉画导览</button>
+          <button type="submit" class="action" data-ask-mode="deepseek">发送</button>
 
         </div>
 
       </form>
-      <p class="guide-privacy">由「石上有汉 · 南阳汉画智能导览助手」（北邮小镇 ACPs 02.02 · AIC 1.2.156.3088.1.1.NXPLD1.E0MFB4.V2PCGD.0MB2）驱动，支持路线规划、风格记忆与馆藏史料溯源。记录仅保存在本机，AI 解读请与展签核对。</p>
+      <p class="guide-privacy">对话保存在本机，可随时清空。<a href="#guide-info">关于导览</a></p>
 
     </section>
 
