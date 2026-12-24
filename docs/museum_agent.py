@@ -235,7 +235,10 @@ def _fallback_respond(profile, session, message, kb):
             memory = f'跨会话记忆来自你之前明确要求保存的原话：「{preference}」。'
         else:
             memory = '当前没有保存的路线约定，无需沿用以前的路线习惯。'
-        return memory + _related_facts(text, kb)
+        facts = _related_facts(text, kb)
+        if not facts and any(word in text for word in ('图书角', '借阅安排', '公告栏')):
+            facts = '\n\n图书角安排是新任务。请粘贴安排正文，我可以整理成三条公告要点。'
+        return memory + facts
     habit = re.search(r'(?:以后|今后|下次)[^。；;]{2,160}', message)
     if habit and any(word in text for word in ('每站', '路线', '停留')):
         profile['route_preference'] = habit.group(0)
@@ -246,7 +249,9 @@ def _fallback_respond(profile, session, message, kb):
         return '建议穿方便步行的鞋，根据当天气温搭配衣物。之前的导览安排已保留。'
     if ('路线' in text or previous) and any(word in text for word in ('具体想改', '哪里需要调整', '哪部分', '改哪里', '哪一处', '哪一段', '先问问我', '先别急着改')):
         session['pending'] = {'intent': 'revise_tour', 'focus': session.get('tour_focus', '全部')}
-        return '你想改哪一站，或调整参观顺序、总时长还是每站停留时间？已有路线先保留。'
+        order = ' → '.join(dict.fromkeys(stop['exhibit'] for stop in previous))
+        context = f'上一版路线是 {order}。' if order else ''
+        return context + '你想改哪一站，或调整参观顺序、总时长还是每站停留时间？已有路线先保留。'
     if any(word in text for word in ('回到刚才', '按你调整后', '最终路线', '路线完整给我', '现在做到哪', '接着往下')):
         if previous:
             pref = profile.get('route_preference')
@@ -315,6 +320,11 @@ def _fallback_respond(profile, session, message, kb):
                 tour[xu_idx] = {**tour[xu_idx], 'minutes': tour[xu_idx]['minutes'] + 2 + mins - used}
                 used = mins
                 style_ack += '已缩短鸿门宴站 2 分钟，将腾出的时间和剩余时间留给许阿瞿画像石。\n'
+        if pending.get('intent') == 'revise_tour' or (previous and any(
+            word in text for word in ('调整', '重做', '重排', '改成', '缩短')
+        )):
+            order = ' → '.join(dict.fromkeys(stop['exhibit'] for stop in tour))
+            style_ack += f"按你刚补充的要求，已把路线调整为 {order}，总时间上限 {mins} 分钟。\n"
         session['tour'] = tour
         session['tour_focus'] = focus
         profile['latest_tour'] = tour
