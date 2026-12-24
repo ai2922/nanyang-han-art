@@ -117,11 +117,20 @@ def _format_tour(tour, preference=None):
         'xu-lower': '哪一个动作让你分辨出乐舞与杂技？',
         'xu-inscription': '铭文补充了画面没有直接交代的哪条信息？',
     }
+    reasons = {
+        'feast-overview': '从整体构图辨认宴席中的人物关系',
+        'feast-rubbing': '用拓片验证原石上较难辨认的动作',
+        'xu-upper': '把画面中的童戏与同时代玩具联系起来',
+        'xu-lower': '区分画面中的乐舞和杂技线索',
+        'xu-inscription': '用纪年和铭文解释文物的年代与主人',
+    }
     lines = ['【当前观展导览路线】']
     for idx, s in enumerate(tour, 1):
         lines.append(f"{idx}. {s['exhibit']} · {s['step']}（约 {s['minutes']} 分钟）— {s['tip']}")
         lines.append(f"   展品入口：{EXHIBITION_URL}#{anchors[s['id']]}")
         lines.append(f"   观察问题：{questions[s['id']]}")
+        if preference and '为什么' in preference:
+            lines.append(f"   看什么：{s['tip']}。为什么值得看：{reasons[s['id']]}。")
         if preference and any(word in preference for word in ('拍照', '拍摄')):
             lines.append(f"   拍照看点（馆方允许时）：{s['tip']}")
     return '\n'.join(lines)
@@ -212,7 +221,7 @@ def _fallback_respond(profile, session, message, kb):
             facts, sources = search_kb('瞿怎么读 去世几岁 年甫五岁', kb)
             return memory + '\n\n' + '\n'.join(facts) + '\n\n' + _format_sources(sources)
         return memory
-    habit = re.search(r'(?:以后|今后|下次)(?:[^。；]{0,45})[，,：:]([^。；]{2,160})', text)
+    habit = re.search(r'(?:以后|今后|下次)[^。；;]{2,160}', text)
     if habit and any(word in text for word in ('每站', '路线', '停留')):
         profile['route_preference'] = habit.group(0)
     style_ack = ''
@@ -229,7 +238,7 @@ def _fallback_respond(profile, session, message, kb):
     if not m and re.fullmatch(r'\d+', text) and pending.get('intent') == 'plan_tour':
         m = re.fullmatch(r'(\d+)', text)
     wants_tour = (bool(m) and focus == '全部') or text not in {'查看路线', '继续导览', '查看进度'} and any(k in text for k in ('路线', '规划', '导览', '怎么逛', '参观', '重排', '改成'))
-    if (wants_tour and (m or not any(k in text for k in ('最终路线', '完整版', '现在做到哪一步')))) or (pending.get('intent') == 'plan_tour' and m):
+    if (wants_tour and not any(k in text for k in ('最终路线', '完整版', '现在做到哪一步'))) or (pending.get('intent') == 'plan_tour' and m):
         focus = focus or pending.get('focus') or session.get('tour_focus') or '全部'
         if not m:
             session['pending'] = {'intent': 'plan_tour', 'focus': focus}
@@ -251,7 +260,7 @@ def _fallback_respond(profile, session, message, kb):
         return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour, profile.get('route_preference')) + '\n\n' + _format_sources(search_kb(text, kb)[1])
 
     if (text in {'查看路线', '继续导览', '查看进度'}
-        or (not m and any(k in text for k in ('最终路线', '完整版', '现在做到哪一步')))):
+        or any(k in text for k in ('最终路线', '完整版', '现在做到哪一步'))):
         if pending:
             return f"路线范围为「{pending['focus']}」，还需要参观时长。"
         return _format_tour(session.get('tour'), profile.get('route_preference')) or '当前没有尚待参观的路线站点。'
