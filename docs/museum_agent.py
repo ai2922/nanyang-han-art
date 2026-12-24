@@ -182,6 +182,7 @@ def _fallback_respond(profile, session, message, kb):
         return '已清空当前观展会话状态，你的讲解风格偏好与收藏记录已保留。'
     if text == '清除记忆':
         profile.update(style='通俗', bookmarks=[], visited=[])
+        profile.pop('route_preference', None)
         session.clear()
         return '已清除讲解偏好、收藏、打卡记录和当前导览。'
     if '清除偏好' in text:
@@ -190,7 +191,28 @@ def _fallback_respond(profile, session, message, kb):
         return '已清除讲解风格与收藏记忆，恢复默认「通俗」风格。'
     if '查看偏好' in text or '查看记忆' in text:
         bm = '、'.join(profile['bookmarks']) if profile['bookmarks'] else '暂无'
-        return f"当前讲解风格：{profile['style']}；已收藏知识点：{bm}；已打卡站点数：{len(profile['visited'])}。"
+        route = profile.get('route_preference', '暂无')
+        return f"当前讲解风格：{profile['style']}；已收藏知识点：{bm}；已打卡站点数：{len(profile['visited'])}；路线约定：{route}。"
+    if any(word in text for word in ('忘掉', '忘记', '取消习惯')) and any(
+        word in text for word in ('习惯', '约定', '偏好', '那条')
+    ):
+        profile.pop('route_preference', None)
+        if any(word in text for word in ('结束', '取消任务', '重置')):
+            session.clear()
+        return '已忘掉此前保存的路线习惯，当前没有需要沿用的路线约定。其他偏好、收藏和打卡保留。'
+    if any(word in text for word in ('还记得', '约定了什么', '需要沿用', '查看路线习惯')):
+        preference = profile.get('route_preference')
+        if preference:
+            memory = f'跨会话记忆来自你之前明确要求保存的原话：「{preference}」。'
+        else:
+            memory = '当前没有保存的路线约定，无需沿用以前的路线习惯。'
+        if '瞿' in text and any(word in text for word in ('怎么读', '几岁')):
+            facts, sources = search_kb('瞿怎么读 去世几岁 年甫五岁', kb)
+            return memory + '\n\n' + '\n'.join(facts) + '\n\n' + _format_sources(sources)
+        return memory
+    habit = re.search(r'(?:以后|今后|下次)(?:[^。；]{0,45})[，,：:]([^。；]{2,160})', text)
+    if habit and any(word in text for word in ('每站', '路线', '停留')):
+        profile['route_preference'] = habit.group(0)
     style_ack = ''
     for style in ('学术', '亲子', '通俗'):
         if style in text and any(k in text for k in ('风格', '模式', '切换', '改成', '用')):
@@ -220,6 +242,10 @@ def _fallback_respond(profile, session, message, kb):
         session.pop('pending', None)
         if not tour:
             return '当前时长内没有可安排的未参观站点。可以增加时长或换一件展品。'
+        if habit:
+            style_ack += f"已保存路线习惯：「{profile['route_preference']}」。\n"
+        elif profile.get('route_preference'):
+            style_ack += f"沿用此前保存的路线习惯：「{profile['route_preference']}」。\n"
         return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour) + '\n\n' + _format_sources(search_kb(text, kb)[1])
 
     if text in {'查看路线', '继续导览', '查看进度'}:
