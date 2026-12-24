@@ -125,8 +125,11 @@ def _format_tour(tour, preference=None):
         'xu-inscription': '用纪年和铭文解释文物的年代与主人',
     }
     lines = ['【当前观展导览路线】']
+    elapsed = 0
     for idx, s in enumerate(tour, 1):
-        lines.append(f"{idx}. {s['exhibit']} · {s['step']}（约 {s['minutes']} 分钟）— {s['tip']}")
+        end = elapsed + s['minutes']
+        lines.append(f"{idx}. 第 {elapsed}–{end} 分钟（{s['minutes']} 分钟）｜{s['exhibit']} · {s['step']}｜{s['tip']}")
+        elapsed = end
         lines.append(f"   展品入口：{EXHIBITION_URL}#{anchors[s['id']]}")
         lines.append(f"   观察问题：{questions[s['id']]}")
         if preference and '为什么' in preference:
