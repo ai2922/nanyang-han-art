@@ -271,7 +271,9 @@ def _fallback_respond(profile, session, message, kb):
             focus = '鸿门宴'
     if '整条路线' in text and previous and not any(word in text for word in ('看不到', '跳过')):
         focus = '全部' if len({stop['exhibit'] for stop in previous}) > 1 else focus
-    m = re.search(r'(\d+)\s*分(?:钟)?', text)
+    m = (re.search(r'(?:总时长|总共|一共)(?:仍然|仍|还是|控制在|是|为|：|:|在|不超过| )*(\d+)\s*分(?:钟)?', text)
+         or re.search(r'(?:压缩成|缩短到|改成|改为|只能停留)\s*(\d+)\s*分(?:钟)?', text)
+         or re.search(r'(\d+)\s*分(?:钟)?', text))
     if not m and re.fullmatch(r'\d+', text) and pending.get('intent') == 'plan_tour':
         m = re.fullmatch(r'(\d+)', text)
     wants_tour = (bool(m) and focus == '全部') or text not in {'查看路线', '继续导览', '查看进度'} and any(k in text for k in ('路线', '规划', '导览', '怎么逛', '参观', '重排', '改成'))
@@ -284,7 +286,26 @@ def _fallback_respond(profile, session, message, kb):
         if not 5 <= mins <= 90:
             session['pending'] = {'intent': 'plan_tour', 'focus': focus}
             return '请告诉我 5 至 90 分钟内的参观时长。'
-        tour, used = build_tour(mins, focus, set(profile.get('visited', [])))
+        visited = set(profile.get('visited', []))
+        first_xu = bool(re.search(r'从.{0,5}许阿瞿.{0,8}开始|先看.{0,3}许阿瞿', text))
+        reserved = re.search(r'(?:最后|末尾)留?(\d+)\s*分钟看拓片', text)
+        if first_xu and len({stop['exhibit'] for stop in previous}) > 1:
+            focus = '全部'
+        if reserved and focus in ('全部', '鸿门宴') and 'feast-rubbing' not in visited:
+            minutes_for_rubbing = int(reserved.group(1))
+            if 0 < minutes_for_rubbing < mins:
+                stop = next(stop for stop in STOPS if stop['id'] == 'feast-rubbing')
+                tour, used = build_tour(mins - minutes_for_rubbing, focus, visited | {stop['id']})
+                if first_xu:
+                    tour.sort(key=lambda stop: '许阿瞿' not in stop['exhibit'])
+                tour.append({**stop, 'minutes': minutes_for_rubbing})
+                used += minutes_for_rubbing
+            else:
+                return '预留的拓片时间需要少于总时长。你希望给拓片留几分钟？'
+        else:
+            tour, used = build_tour(mins, focus, visited)
+            if first_xu:
+                tour.sort(key=lambda stop: '许阿瞿' not in stop['exhibit'])
         session['tour'] = tour
         session['tour_focus'] = focus
         profile['latest_tour'] = tour
@@ -295,7 +316,7 @@ def _fallback_respond(profile, session, message, kb):
             style_ack += f"已保存路线习惯：「{profile['route_preference']}」。\n"
         elif profile.get('route_preference'):
             style_ack += f"沿用此前保存的路线习惯：「{profile['route_preference']}」。\n"
-        return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour, profile.get('route_preference')) + '\n\n' + _format_sources(search_kb(text, kb)[1]) + _related_facts(text, kb)
+        return style_ack + f'已为你规划约 {used} 分钟的观展路线（可用 {mins} 分钟）：\n' + _format_tour(tour, profile.get('route_preference')) + '\n\n' + _format_sources(search_kb(text, kb)[1]) + _related_facts(text, kb)
 
     if (text in {'查看路线', '继续导览', '查看进度'}
         or any(k in text for k in ('最终路线', '完整版', '现在做到哪一步'))):
