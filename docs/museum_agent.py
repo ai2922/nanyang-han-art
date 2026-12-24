@@ -103,7 +103,7 @@ def build_tour(minutes, focus, visited):
     return chosen, used
 
 
-def _format_tour(tour):
+def _format_tour(tour, preference=None):
     if not tour:
         return ''
     anchors = {
@@ -122,6 +122,8 @@ def _format_tour(tour):
         lines.append(f"{idx}. {s['exhibit']} · {s['step']}（约 {s['minutes']} 分钟）— {s['tip']}")
         lines.append(f"   展品入口：{EXHIBITION_URL}#{anchors[s['id']]}")
         lines.append(f"   观察问题：{questions[s['id']]}")
+        if preference and any(word in preference for word in ('拍照', '拍摄')):
+            lines.append(f"   拍照看点（馆方允许时）：{s['tip']}")
     return '\n'.join(lines)
 
 
@@ -193,11 +195,11 @@ def _fallback_respond(profile, session, message, kb):
         bm = '、'.join(profile['bookmarks']) if profile['bookmarks'] else '暂无'
         route = profile.get('route_preference', '暂无')
         return f"当前讲解风格：{profile['style']}；已收藏知识点：{bm}；已打卡站点数：{len(profile['visited'])}；路线约定：{route}。"
-    if any(word in text for word in ('忘掉', '忘记', '取消习惯')) and any(
+    if any(word in text for word in ('忘掉', '忘记', '取消习惯', '先不用', '不再沿用', '删掉')) and any(
         word in text for word in ('习惯', '约定', '偏好', '那条')
     ):
         profile.pop('route_preference', None)
-        if any(word in text for word in ('结束', '取消任务', '重置')):
+        if any(word in text for word in ('结束', '取消任务', '重置', '到此为止', '到此结束')):
             session.clear()
         return '已忘掉此前保存的路线习惯，当前没有需要沿用的路线约定。其他偏好、收藏和打卡保留。'
     if any(word in text for word in ('还记得', '约定了什么', '需要沿用', '查看路线习惯')):
@@ -227,7 +229,7 @@ def _fallback_respond(profile, session, message, kb):
     if not m and re.fullmatch(r'\d+', text) and pending.get('intent') == 'plan_tour':
         m = re.fullmatch(r'(\d+)', text)
     wants_tour = (bool(m) and focus == '全部') or text not in {'查看路线', '继续导览', '查看进度'} and any(k in text for k in ('路线', '规划', '导览', '怎么逛', '参观', '重排', '改成'))
-    if wants_tour or (pending.get('intent') == 'plan_tour' and m):
+    if (wants_tour and (m or not any(k in text for k in ('最终路线', '完整版', '现在做到哪一步')))) or (pending.get('intent') == 'plan_tour' and m):
         focus = focus or pending.get('focus') or session.get('tour_focus') or '全部'
         if not m:
             session['pending'] = {'intent': 'plan_tour', 'focus': focus}
@@ -246,12 +248,13 @@ def _fallback_respond(profile, session, message, kb):
             style_ack += f"已保存路线习惯：「{profile['route_preference']}」。\n"
         elif profile.get('route_preference'):
             style_ack += f"沿用此前保存的路线习惯：「{profile['route_preference']}」。\n"
-        return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour) + '\n\n' + _format_sources(search_kb(text, kb)[1])
+        return style_ack + f'已为你规划约 {used} 分钟的观展路线：\n' + _format_tour(tour, profile.get('route_preference')) + '\n\n' + _format_sources(search_kb(text, kb)[1])
 
-    if text in {'查看路线', '继续导览', '查看进度'}:
+    if (text in {'查看路线', '继续导览', '查看进度'}
+        or (not m and any(k in text for k in ('最终路线', '完整版', '现在做到哪一步')))):
         if pending:
             return f"路线范围为「{pending['focus']}」，还需要参观时长。"
-        return _format_tour(session.get('tour')) or '当前没有尚待参观的路线站点。'
+        return _format_tour(session.get('tour'), profile.get('route_preference')) or '当前没有尚待参观的路线站点。'
     if text in {'打卡', '看完这一站'} and session.get('tour'):
         stop = session['tour'][0]
         _apply_actions(profile, session, [{'type': 'checkin', 'stop_id': stop['id']}])
