@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>石上有汉 · 馆藏索引</title>
+<style>
+:root{--paper:#f9f6ef;--ink:#282620;--red:#963721;--rule:#d6cdbb;--soft:#736450;--serif:"Songti SC","Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 system-ui,"Microsoft Yahei",sans-serif} button,a,select,input{color:inherit;font:inherit}button,a{cursor:pointer}button{border:none;background:none;text-align:left;padding:0}a{text-decoration-color:#a99781;text-underline-offset:4px}a:hover,button:hover{color:var(--red)}:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+header{border-bottom:1px solid var(--rule)}.wrap{width:min(1250px,92%);margin:auto}.bar,.between{display:flex;align-items:center;justify-content:space-between;gap:16px}.bar{min-height:84px}.brand{font:700 24px var(--serif);letter-spacing:.12em;display:flex;align-items:center;gap:13px}.seal{background:var(--red);color:#fff6df;display:inline-block;font:25px/1 var(--serif);padding:7px 6px 7px 8px;outline:1px solid #f0d9b4;outline-offset:-4px;border-radius:3px}.bar small{font:normal 15px system-ui;color:var(--soft);padding-left:14px;border-left:1px solid var(--rule);letter-spacing:.08em}.bar a{font-size:14px}
+main{display:grid;grid-template-columns:minmax(280px,31%) minmax(0,1fr);gap:clamp(26px,5vw,74px);padding:35px 0 52px}
+aside{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;height:calc(100dvh - 148px);min-height:420px}
+nav{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin-bottom:17px}nav button{font-size:16px;padding:0 0 10px;position:relative;color:var(--soft)}nav button[aria-pressed=true]{color:var(--red);font-weight:650}nav button[aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--red)}
+input,select{width:100%;padding:9px 11px;border:1px solid #c9bda9;border-radius:3px;background:#fffefa}select{margin-top:8px;padding:7px 10px;font-size:14px}.stats{color:var(--soft);font-size:13px;letter-spacing:.06em;margin:12px 0 6px}
+#list{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cabda6 transparent;border-top:1px solid var(--rule);padding-right:5px}.item{display:flex;align-items:baseline;width:100%;padding:13px 12px 13px 8px;gap:12px;border-bottom:1px solid #e4ddcf;line-height:1.55}.item span{color:#96826a;font:14px Georgia,serif;letter-spacing:.04em;flex:none}.item[aria-current=true]{background:#eee3d4;color:var(--red);box-shadow:inset 3px 0 var(--red)}.item[aria-current=true] span{color:inherit}
+article{max-width:830px;min-width:0}#topic{color:var(--red);font-size:13px;letter-spacing:.13em;font-weight:550}
+h1{font:700 clamp(27px,2.35vw,38px)/1.45 var(--serif);margin:8px 0 18px;letter-spacing:.01em}h2{font-size:15px;font-weight:600;margin:0;color:var(--red);letter-spacing:.07em}figure{margin:0 0 21px}figure img{width:100%;max-height:345px;object-fit:contain;background:#211f1b;display:block}figcaption{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:7px 0 0}figcaption button{color:var(--red);margin-left:auto;font-size:14px}p{margin:8px 0 15px}.lead{font:18px/1.95 var(--serif);text-align:justify}.observe{border-left:2px solid var(--red);padding:6px 0 6px 17px;margin:18px 0 21px}.observe p{margin:3px 0;font-size:15px}.block{padding:15px 0;border-top:1px solid var(--rule)}
+.refs{display:flex;gap:5px 23px;flex-wrap:wrap;margin-top:6px;font-size:14px}.next{width:100%;display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #ddd2c0}.next:after{content:"→";color:var(--red)}.back,.reset{color:var(--red);font-size:14px}dl{display:grid;grid-template-columns:5em 1fr;gap:6px;margin:14px 0}dt{color:#786650}dd{margin:0}.stop{display:grid;grid-template-columns:100px 1fr;gap:6px 12px;border-top:1px solid var(--rule);padding:16px 0}.stop p{margin:4px 0}.time{color:var(--red);font-variant-numeric:tabular-nums}.route{font:600 20px var(--serif)}.empty{padding:20px 6px;color:var(--soft)}
+@media(max-width:780px){.wrap{width:91%}.bar{min-height:62px}.brand{font-size:20px;gap:8px}.bar small{font-size:13px;padding-left:9px}.seal{font-size:19px}.bar a{font-size:12px}main{display:block;padding:18px 0}aside{position:static;height:auto;min-height:0}nav{margin-bottom:10px}#list{max-height:170px}.item{padding:8px;font-size:14px}.stats{margin:7px 0}article{padding-top:18px}h1{font-size:26px}.lead{font-size:17px;line-height:1.85}figcaption{gap:4px 10px}.stop{grid-template-columns:1fr}figure img{max-height:310px}nav button{font-size:15px}input{font-size:16px}#filters{display:grid;grid-template-columns:1fr 108px;gap:5px}#filters select{margin:0}#filters input:only-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><span class="seal">汉</span>石上有汉<small>馆藏索引</small></div><a id="home" href="./index.html" target="_blank" rel="noopener">进入展览 ↗</a></div></header>
+<main class="wrap">
+<aside>
+<nav aria-label="查阅方式"><button data-view="entries">读图问答</button><button data-view="objects">展品档案</button><button data-view="themes">主题路线</button></nav>
+<div id="filters"><input type="search" placeholder="搜「鸠车」「剑舞」「年甫」" aria-label="搜索索引" id="search"><select id="topics" aria-label="按专题筛选"></select></div>
+<div class="between"><div class="stats" id="stats" aria-live="polite"></div><button id="reset" class="reset" hidden>清除筛选</button></div>
+<div id="list" aria-label="检索结果"></div>
+</aside>
+<article aria-live="polite" id="article"></article>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const home=location.protocol==='file:'?'https://ai2922.github.io/nanyang-han-art/':'./index.html';
+$('#home').href=home;
+const media={feast:['./media/feast.webp','./media/feast-rubbing.webp'],xu:['./media/aq-official.jpg','./media/aq-rubbing.webp']};
+const credit={feast:[['Windmemories · CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:20260904_Stone_Carving_Depicting_Hongmen_Banquet.jpg'],['南阳市汉画馆','http://www.nyhhg.com/gongkaicangpin/983.html']]};
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};
+const btn=(label,fn,cls)=>{const b=el('button',label,cls);b.onclick=fn;return b};
+function link(label,url){const a=el('a',label);a.target='_blank';a.rel='noopener noreferrer';a.href=url.startsWith('#')?home+url:url;return a}
+function start(kb){
+const {entries,objects,sources,stops,themes}=kb, articles=new Map(entries.map(e=>[e.id,e])), byStop=new Map(stops.map(x=>[x.id,x]));
+const input=$('#search'),select=$('#topics'),reader=$('#article'),list=$('#list');
+const all={entries:[...entries].sort((a,b)=>Number(b.id==='birds')-Number(a.id==='birds')),objects:Object.entries(objects).map(([id,o])=>({...o,title:o.name,id,topic:o.kind})),themes:Object.entries(themes).map(([id,t])=>({...t,title:t.name,id}))};
+let view='entries',chosen='birds',back=[];
+function tab(v,selected){
+  view=v; chosen=selected||all[view][0].id;
+  for(const n of document.querySelectorAll('nav button'))n.setAttribute('aria-pressed',n.dataset.view===v);
+  input.value='';select.replaceChildren(new Option(view==='entries'?'全部专题':'全部类型',''));
+  for(const t of new Set(all[v].map(i=>i.topic).filter(Boolean)))select.add(new Option(t,t));
+  select.hidden=v==='themes';
+  input.placeholder=v==='entries'?'搜「鸠车」「剑舞」「年甫」':v==='objects'?'按名称、藏地或出土地查找':'搜「亲子」「天文」「体育」';
+  render();list.scrollTop=0;
+}
+function go(v,id,remember=true){
+  if(remember)back.push([view,chosen,input.value,select.value,list.scrollTop]);
+  if(back.length>60)back.shift();
+  tab(v,id);const b=list.querySelector('[aria-current=true]');if(b)list.scrollTop=b.offsetTop-list.firstElementChild.offsetTop;
+  window.scrollTo(0,0)
+}
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[，。？！、？《》·“”]/g,'');
+function render(){
+  const terms=norm(input.value).trim().split(/\s+/).filter(Boolean);
+  const items=all[view].filter(o=>!select.value||select.value===o.topic).map(o=>{
+    const corpus=norm([o.title,o.topic,o.summary,o.look,o.answer,o.collection,o.period,o.place,o.scale,...(o.aliases||[]),...(o.terms||[]),...(o.objects||[]).map(k=>objects[k].name),...(o.stops||[]).map(k=>byStop.get(k).exhibit)].join(' '));
+    return [o,terms.every(t=>corpus.includes(t))?terms.reduce((n,t)=>n+(o.title.includes(t)?5:o.terms?.includes(t)?3:0),0):-1]
+  }).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(z=>z[0]);
+  if(!items.some(o=>o.id===chosen))chosen=items[0]?.id;
+  $('#stats').textContent=items.length+' / '+all[view].length+' 条';
+  $('#reset').hidden=!(input.value || select.value);
+  list.replaceChildren();
+  if(!items.length){list.append(el('p','未找到相关条目，试试简短的人名或器物名。','empty'));reader.replaceChildren();return}
+  items.forEach((o,i)=>{
+    const b=btn('',()=>{chosen=o.id;for(const x of list.children)x.setAttribute('aria-current',x===b);show(o);if(innerWidth<781)reader.scrollIntoView({block:'start'})},'item');
+    b.append(el('span',String(i+1).padStart(2,'0')),document.createTextNode(o.title));b.setAttribute('aria-current',o.id===chosen);list.append(b)
+  });show(items.find(i=>i.id===chosen))
+}
+function figure(id){
+ const f=el('figure'),img=el('img'),cap=el('figcaption');let index=0;
+ function swap(){const label=index?'拓片':'原石';const by=credit[id]?.[index]||['河南博物院',sources.xu.href];
+  img.src=media[id][index];img.alt=objects[id].name+' · '+label;
+  cap.replaceChildren(el('span',img.alt),link(by[0]+' ↗',by[1]),btn(index?'对照原石':'对照拓片',()=>{index=1-index;swap()}))}
+ swap();f.append(img,cap);return f
+}
+function show(o){
+ reader.replaceChildren();const top=el('div',null,'between'),k=el('div',view==='themes'?'主题路线':o.topic);k.id='topic';top.append(k);
+ if(back.length)top.append(btn('← 返回上条',()=>{const [v,id,q,t,y]=back.pop();go(v,id,false);input.value=q;select.value=t;render();list.scrollTop=y},'back'));
+ reader.append(top,el('h1',o.title));
+ if(view==='themes'){
+  let t=0;
+  for(const id of o.stops){const s=byStop.get(id),r=el('section',null,'stop'),box=el('div');r.append(el('div',t+'–'+(t+=s.minutes)+' 分钟','time'),box);box.append(btn(s.exhibit,()=>go('objects',s.object),'route'),el('p',s.tip),el('p',s.question));
+  const a=sources[s.sources[0]];box.append(link(s.anchor?'查看本展原石 ↗':'阅读图录 ↗',s.anchor?'#'+s.anchor:a.href));reader.append(r)}
+  k.textContent='主题路线  /  '+o.stops.length+' 站  ·  '+t+' 分钟';return
+ }
+ const unit=view==='objects'?o.id:o.objects[0];if(media[unit])reader.append(figure(unit));
+ reader.append(el('p',o.answer||o.summary,'lead'));
+ if(view==='objects'){
+  const dl=el('dl');for(const [name,v] of [['时期',o.period],['来源',o.place],[o.id==='bull'?'材料':'收藏',o.collection],['尺寸',o.scale]])if(v)dl.append(el('dt',name),el('dd',v));reader.append(dl)
+ }
+ if(o.look){const a=el('div',null,'observe');a.append(el('h2','观察提示'),el('p',o.look));reader.append(a)}
+ const refs=el('div',null,'block'),row=el('div',null,'refs');refs.append(el('h2','查阅出处'),row);
+ for(const id of o.sources){const s=sources[id];row.append(link(s.label+' ↗',s.href))}reader.append(refs);
+ if(view==='entries'&&o.objects.length){
+  const related=el('div',null,'refs');for(const id of o.objects)related.append(btn('查档案 · '+objects[id].name,()=>go('objects',id),'back'));refs.append(related)
+ }
+ const more=el('div',null,'block');more.append(el('h2','接着读'));
+ const ids=view==='objects'?entries.filter(x=>x.objects.includes(o.id)&&x.id!==o.id).map(x=>x.id):o.related;
+ for(const id of ids)more.append(btn(articles.get(id).title,()=>go('entries',id),'next'));
+ if(ids.length)reader.append(more);
+}
+for(const n of document.querySelectorAll('nav button'))n.onclick=()=>{back=[];tab(n.dataset.view)};
+input.oninput=select.onchange=()=>{chosen=null;render();list.scrollTop=0};
+$('#reset').onclick=()=>tab(view);
+tab(view,chosen)
+}
+fetch('./guide-data.json',{cache:'no-cache'}).then(r=>r.json()).then(start).catch(()=>{$('#article').textContent='未能读取展览图录，请刷新重试。'});
+</script>
+</body></html>

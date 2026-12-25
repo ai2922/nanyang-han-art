@@ -1,5 +1,5 @@
 import { setupProbe } from './probe.js?v=14';
-import { reply } from './guide.js?v=stone-14';
+import { reply } from './guide.js?v=catalog-76a';
 
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const controlsTemplate = document.querySelector('#viewer-controls');
@@ -898,6 +898,20 @@ function addBubble(role, label, content, sources = [], traceId) {
       jump.addEventListener('click', () => setGuideOpen(false, false));
       text.after(jump);
     }
+  }
+  const follow = role === 'assistant' && text.textContent.match(/^还可以问：(.+)$/m);
+  if (follow) {
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'ask-catalog retry-guide';
+    next.textContent = '接着问 · ' + follow[1];
+    next.addEventListener('click', () => {
+      if (request) return;
+      field.value = follow[1];
+      form.requestSubmit();
+    });
+    text.textContent = text.textContent.replace(follow[0], '').trimEnd();
+    bubble.append(next);
   }
   answer.append(bubble);
 }

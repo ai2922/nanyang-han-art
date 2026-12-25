@@ -146,7 +146,7 @@ async function readGuideFile(name) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(new URL(name, import.meta.url), { signal: controller.signal });
+    const response = await fetch(new URL(name, import.meta.url), { cache:'no-cache', signal: controller.signal });
     if (!response.ok) throw new Error('Failed to load ' + name);
     return await response.text();
   } finally {
@@ -179,21 +179,11 @@ export async function reply(question, state) {
   });
   const catalog = await guideCatalogPromise;
   const text = question.normalize('NFKC').trim();
-  const needsAgent = /路线|规划|导览|怎么逛|参观|重排|改成|调整|打卡|看完这一站|进度|\d+\s*分/.test(text)
-    || /收藏|记忆|偏好|约定|习惯|忘掉|忘记|重置|新对话|还记得|需要沿用/.test(text)
-    || /开门|穿什么|几点开放|回到刚才|接着往下|现在做到哪|先问问我|先别急着改|完整版/.test(text)
-    || /哪部分|改哪里|哪一处|哪一段/.test(text)
-    || (state?.session?.pending && /^\d+$/.test(text));
-  const style = text.match(/学术|通俗|亲子/)?.[0];
-  if (!needsAgent && style && /用|风格|模式|切换/.test(text)) {
-    const result = localReply(question, state, catalog);
-    result.state.profile.style = style;
-    const confirmation = '已记住「' + style + '」讲解偏好。';
-    result.answer = result.sources.length ? confirmation + '\n' + result.answer : confirmation;
-    return result;
+  // Site-only prompts about the interactive tools stay with the exhibit.
+  if (/亮度曲面|三维曲面|图像增强|图像实验|像素|CLAHE|曝光|如何操作|观看短片|拉动滑块|两把剑|两幅画里的剑/.test(text) && !/规划|路线/.test(text)) {
+    const local = localReply(question, state, catalog);
+    if (local.sources.length) return local;
   }
-  if (!needsAgent) return localReply(question, state, catalog);
-
   // Loading the optional Python runtime must not block later catalog questions.
   engine ||= loadEngine(catalog).catch(error => {
     engine = undefined;
@@ -206,13 +196,29 @@ export async function reply(question, state) {
     })]);
     result = JSON.parse(run(question, JSON.stringify(state || {})));
   } catch {
+    const exact=catalog.entries.find(v=>v.title.replace(/[。？！? ！]/g,'')===text.replace(/[。？！? ！]/g,''));
+    if (exact) {
+      return { answer:exact.answer, state:{...state,session:{...state?.session,catalog_id:exact.id,catalog_object:exact.objects[0]}},
+        sources:exact.sources.map(id=>catalog.sources[id]), mode:'catalog' };
+    }
     const fallback = localReply(question, state, catalog);
-    if (fallback.sources.length) return fallback;
+    if (fallback.sources.length || !/路线|规划|分钟|记忆|偏好|打卡/.test(text)) return fallback;
     return { ...fallback, state: state || {}, answer: '路线和记忆服务暂时无法使用，请稍后重试。仍可查询馆藏资料。' };
   } finally {
     clearTimeout(timeout);
   }
-  const sources = [...result.answer.matchAll(/^(?:- (.+?)：|   展品入口：)(https?:\/\/\S+)$/gm)]
-    .map(([, label, href]) => ({ label: label || '查看本站展品', href }));
-  return { ...result, sources, mode: 'catalog' };
+  return formatGuideReply(result);
+}
+
+export function formatGuideReply(result) {
+  const links = new Map();
+  const answer = result.answer.replace(/^(?:- (.+?)：|   (展品入口|图录入口)：)(https?:\/\/\S+)$/gm, (_, label, kind, href) => {
+    const match = href.match(/^https:\/\/ai2922\.github\.io\/nanyang-han-art\/(#[\w-]+)$/);
+    const target = match ? new URL('./index.html' + match[1], import.meta.url).href : href;
+    const anchor = match?.[1];
+    const fallback = ({ '#feast-story':'鸿门宴 · 原石', '#feast-detail':'鸿门宴 · 拓片', '#aq-story':'许阿瞿 · 原石', '#aq-inscription':'许阿瞿 · 铭文' })[anchor];
+    links.set(target, {label:label || fallback || kind, href:target});
+    return '';
+  }).replace(/^【参考出处】$/gm, '').replace(/\n{2,}   /g,'\n   ').replace(/\n{3,}/g,'\n\n').trim();
+  return { ...result, answer, sources:[...links.values()], mode:'catalog' };
 }
